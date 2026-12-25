@@ -1,0 +1,23 @@
+class_name PieceData
+extends Resource
+## One piece of a layer. Angles are in degrees around the rod: 0 faces the
+## camera when a level starts, and positive angles go to the right.
+
+enum Type { PLATFORM, SLOPE, HAZARD }
+
+@export var type := Type.PLATFORM
+@export_range(0.0, 360.0, 1.0) var start_degrees := 0.0
+@export_range(1.0, 315.0, 1.0) var width_degrees := 90.0
+## Slopes only. Positive rolls the ball to the right, negative to the left.
+@export_range(-20.0, 20.0, 0.5) var slope_degrees := 0.0
+
+
+## Height of the top surface above the layer, `offset` radians from the start.
+## The low end of a slope is level with a platform; the high end is raised.
+func surface_height(offset: float) -> float:
+	if type != Type.SLOPE:
+		return 0.0
+	var run := offset
+	if slope_degrees > 0.0:
+		run = deg_to_rad(width_degrees) - offset
+	return tan(deg_to_rad(absf(slope_degrees))) * RodSpec.LANE_RADIUS * run

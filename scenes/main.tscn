@@ -1,0 +1,96 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/follow_camera.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/game/level_loader.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/rod/rod.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ball/ball.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6"]
+
+[sub_resource type="Gradient" id="SkyGradient"]
+colors = PackedColorArray(0.44, 0.66, 0.87, 1, 0.9, 0.88, 0.93, 1)
+
+[sub_resource type="GradientTexture2D" id="SkyTexture"]
+gradient = SubResource("SkyGradient")
+width = 8
+height = 256
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 3
+background_canvas_max_layer = -10
+ambient_light_source = 2
+ambient_light_color = Color(0.8, 0.82, 0.95, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="PhysicsMaterial" id="BasePhysics"]
+
+[sub_resource type="CylinderShape3D" id="BaseShape"]
+height = 0.6
+radius = 3.2
+
+[sub_resource type="StandardMaterial3D" id="BaseMaterial"]
+albedo_color = Color(0.45, 0.74, 0.55, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="BaseMesh"]
+material = SubResource("BaseMaterial")
+top_radius = 3.2
+bottom_radius = 3.5
+height = 0.6
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Sky" type="TextureRect" parent="Background"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("SkyTexture")
+expand_mode = 1
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Light" type="DirectionalLight3D" parent="."]
+physics_interpolation_mode = 2
+rotation_degrees = Vector3(-58, 28, 0)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 0.65
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 30.0
+
+[node name="Rod" parent="." instance=ExtResource("4")]
+
+[node name="Ball" parent="." instance=ExtResource("5")]
+
+[node name="Base" type="StaticBody3D" parent="."]
+collision_mask = 0
+physics_material_override = SubResource("BasePhysics")
+
+[node name="Shape" type="CollisionShape3D" parent="Base"]
+position = Vector3(0, -0.3, 0)
+shape = SubResource("BaseShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Base"]
+position = Vector3(0, -0.3, 0)
+mesh = SubResource("BaseMesh")
+
+[node name="FollowCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target", "light")]
+physics_interpolation_mode = 2
+current = true
+fov = 40.0
+far = 60.0
+script = ExtResource("2")
+target = NodePath("../Ball")
+light = NodePath("../Light")
+
+[node name="LevelLoader" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="HUD" parent="." instance=ExtResource("6")]
