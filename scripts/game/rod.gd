@@ -3,7 +3,8 @@ extends AnimatableBody3D
 ## Builds the layers of a level and turns the whole rod with a one-finger drag.
 
 signal drag_started
-signal coin_collected
+signal coin_collected(at: Vector3)
+signal piece_broken(at: Vector3)
 
 @export_group("Controls")
 ## Rotation for a drag across the full screen width.
@@ -18,10 +19,9 @@ signal coin_collected
 @export_group("Scenes")
 @export var coin_scene: PackedScene
 
-@export_group("Materials")
-@export var platform_material: Material
-@export var slope_material: Material
-@export var hazard_material: Material
+@export_group("Pieces")
+## A biscuit holds the ball this long before it breaks.
+@export var crumble_time := 0.4
 
 ## Current angle and speed, in radians and radians per second.
 var angle := 0.0
@@ -29,7 +29,11 @@ var speed := 0.0
 var input_enabled := true
 
 var _level: LevelData
+var _theme := {}
 var _shapes_by_layer: Array[Array] = []
+## Pieces broken in this run, and biscuits about to break with their time left.
+var _broken := {}
+var _cracking := {}
 var _finger := -1
 var _pending := 0.0
 var _release_speed := 0.0
@@ -39,10 +43,20 @@ var _release_speed := 0.0
 
 
 func build(level: LevelData) -> void:
+	# A retry keeps the meshes, so it starts at once.
+	var same := level == _level and _broken.is_empty()
 	_level = level
-	_clear()
-	for i in level.layers.size():
-		_build_layer(i, level.layers[i])
+	_theme = TowerTheme.for_level(level.id)
+	_broken.clear()
+	_cracking.clear()
+	_reset_turn()
+	if same:
+		for layer: LayerView in layers.get_children():
+			layer.reset_coins()
+	else:
+		_clear()
+		for i in level.layers.size():
+			_build_layer(i, level.layers[i])
 	var bottom := RodSpec.layer_y(level.layers.size())
 	var top := 14.0
 	var cylinder: CylinderMesh = rod_mesh.mesh
@@ -50,6 +64,9 @@ func build(level: LevelData) -> void:
 	cylinder.bottom_radius = RodSpec.ROD_RADIUS
 	cylinder.height = top - bottom
 	rod_mesh.position.y = (top + bottom) / 2.0
+	var material: ShaderMaterial = cylinder.material
+	material.set_shader_parameter("color_a", TowerTheme.color(_theme, "rod", 0))
+	material.set_shader_parameter("color_b", TowerTheme.color(_theme, "rod", 1))
 	set_active_layer(0)
 
 
@@ -58,9 +75,10 @@ func set_active_layer(index: int) -> void:
 	for i in _shapes_by_layer.size():
 		var active := i >= index - 1 and i <= index + 2
 		for shape: CollisionShape3D in _shapes_by_layer[i]:
-			if shape.disabled == active:
-				shape.set_deferred("disabled", not active)
-		layers.get_child(i).visible = i >= index - 3
+			var on: bool = active and not _broken.has(shape.get_meta("piece"))
+			if shape.disabled == on:
+				shape.set_deferred("disabled", not on)
+		layers.get_child(i).visible = i >= index - 3 and i <= index + 7
 
 
 ## Speed of the rod's surface along the ball's lane, in metres per second.
@@ -68,9 +86,83 @@ func lane_speed() -> float:
 	return speed * RodSpec.LANE_RADIUS
 
 
-func piece_type_of_shape(shape_index: int) -> PieceData.Type:
+func piece_of_shape(shape_index: int) -> PieceData:
 	var shape: Node = shape_owner_get_owner(shape_find_owner(shape_index))
-	return shape.get_meta("piece_type")
+	return shape.get_meta("piece")
+
+
+## The jelly wobbles when the ball hits it.
+func wobble(piece: PieceData) -> void:
+	_view_of(piece).wobble(piece)
+
+
+## Starts breaking a biscuit. It gives way after `crumble_time`.
+func crack(piece: PieceData) -> void:
+	if not _cracking.has(piece) and not _broken.has(piece):
+		_cracking[piece] = crumble_time
+		_view_of(piece).shake(piece, crumble_time)
+
+
+## Where the closest way down is, as an angle to turn, seen from this position.
+func angle_to_gap(point: Vector3, index: int) -> float:
+	if index >= _level.layers.size():
+		return 0.0
+	var from := atan2(point.x, point.z) - angle
+	var best := INF
+	for center in gap_centers(index):
+		var turn := angle_difference(from, center)
+		if absf(turn) < absf(best):
+			best = turn
+	return best if best != INF else 0.0
+
+
+## Middle of every gap in a layer, in radians around the rod.
+func gap_centers(index: int) -> Array[float]:
+	var pieces := _level.layers[index].pieces.filter(func(p: PieceData) -> bool: return not _broken.has(p))
+	pieces.sort_custom(func(a: PieceData, b: PieceData) -> bool: return a.start_degrees < b.start_degrees)
+	var centers: Array[float] = []
+	for i in pieces.size():
+		var end: float = pieces[i].start_degrees + pieces[i].width_degrees
+		var next: float = pieces[(i + 1) % pieces.size()].start_degrees + (360.0 if i == pieces.size() - 1 else 0.0)
+		if next - end > 1.0:
+			centers.append(deg_to_rad((end + next) / 2.0))
+	return centers
+
+
+## Degrees between this position and the nearest spikes in a layer.
+func degrees_to_hazard(point: Vector3, index: int) -> float:
+	var at := rad_to_deg(atan2(point.x, point.z) - angle)
+	var best := 360.0
+	for piece in _level.layers[index].pieces:
+		if piece.type == PieceData.Type.HAZARD:
+			var half := piece.width_degrees / 2.0
+			var off := absf(wrapf(at - piece.start_degrees - half, -180.0, 180.0))
+			best = minf(best, off - half)
+	return best
+
+
+func _view_of(piece: PieceData) -> LayerView:
+	for i in _level.layers.size():
+		if piece in _level.layers[i].pieces:
+			return layers.get_child(i)
+	return null
+
+
+func _update_cracks(delta: float) -> void:
+	for piece: PieceData in _cracking.keys():
+		_cracking[piece] -= delta
+		if _cracking[piece] > 0.0:
+			continue
+		_cracking.erase(piece)
+		_broken[piece] = true
+		for shapes in _shapes_by_layer:
+			for shape: CollisionShape3D in shapes:
+				if shape.get_meta("piece") == piece:
+					shape.set_deferred("disabled", true)
+		var view := _view_of(piece)
+		view.hide_piece(piece)
+		var middle := deg_to_rad(piece.start_degrees + piece.width_degrees / 2.0) + angle
+		piece_broken.emit(RodSpec.lane_position(middle, view.position.y))
 
 
 ## True if this world position is inside a solid piece. The margins shrink the
@@ -83,6 +175,8 @@ func is_inside_piece(point: Vector3, edge := 0.0, depth := 0.0) -> bool:
 		if i < 0 or i >= _level.layers.size():
 			continue
 		for piece in _level.layers[i].pieces:
+			if _broken.has(piece):
+				continue
 			var offset := fposmod(local_angle - deg_to_rad(piece.start_degrees), TAU)
 			if offset < edge or offset > deg_to_rad(piece.width_degrees) - edge:
 				continue
@@ -131,6 +225,7 @@ func _physics_process(delta: float) -> void:
 		_pending = 0.0 if absf(_pending - step) < 0.0005 else _pending - step
 	angle += step
 	rotation.y = angle
+	_update_cracks(delta)
 
 
 func stop_input() -> void:
@@ -151,6 +246,9 @@ func _clear() -> void:
 	_shapes_by_layer.clear()
 	for layer in layers.get_children():
 		layer.free()
+
+
+func _reset_turn() -> void:
 	_finger = -1
 	_pending = 0.0
 	speed = 0.0
@@ -161,55 +259,18 @@ func _clear() -> void:
 
 func _build_layer(index: int, layer: LayerData) -> void:
 	var y := RodSpec.layer_y(index)
-	var holder := Node3D.new()
-	holder.position.y = y
-	layers.add_child(holder)
+	var view := LayerView.new()
+	view.position.y = y
+	layers.add_child(view)
+	view.build(index, layer, _theme, coin_scene)
+	view.coin_collected.connect(coin_collected.emit)
 	var shapes := []
 	for piece in layer.pieces:
-		var visual := MeshInstance3D.new()
-		visual.mesh = ArcBuilder.build_mesh(piece)
-		visual.material_override = _material_for(piece.type)
-		holder.add_child(visual)
-		if piece.type == PieceData.Type.HAZARD:
-			_add_spikes(holder, piece)
 		for shape in ArcBuilder.build_shapes(piece):
 			var node := CollisionShape3D.new()
 			node.shape = shape
 			node.position.y = y
-			node.set_meta("piece_type", piece.type)
+			node.set_meta("piece", piece)
 			add_child(node)
 			shapes.append(node)
 	_shapes_by_layer.append(shapes)
-	for degrees in layer.coin_degrees:
-		var coin: Coin = coin_scene.instantiate()
-		coin.position = RodSpec.lane_position(deg_to_rad(degrees), RodSpec.BALL_RADIUS + 0.1)
-		coin.collected.connect(coin_collected.emit)
-		holder.add_child(coin)
-
-
-func _material_for(type: PieceData.Type) -> Material:
-	match type:
-		PieceData.Type.SLOPE:
-			return slope_material
-		PieceData.Type.HAZARD:
-			return hazard_material
-	return platform_material
-
-
-## Spikes make hazards readable by shape, not only by colour.
-func _add_spikes(holder: Node3D, piece: PieceData) -> void:
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.0
-	cone.bottom_radius = 0.13
-	cone.height = 0.28
-	cone.radial_segments = 8
-	cone.rings = 1
-	cone.material = hazard_material
-	var count := maxi(1, floori(piece.width_degrees / 12.0))
-	for i in count:
-		var spike_angle := deg_to_rad(piece.start_degrees + piece.width_degrees * (i + 0.5) / count)
-		for radius: float in [1.3, 1.65, 2.0]:
-			var spike := MeshInstance3D.new()
-			spike.mesh = cone
-			spike.position = Vector3(sin(spike_angle) * radius, 0.14, cos(spike_angle) * radius)
-			holder.add_child(spike)

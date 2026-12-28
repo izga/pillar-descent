@@ -9,6 +9,12 @@ signal run_failed(reason: FailReason)
 ## Sent every physics step while the warning is active. Goes from 1 to 0.
 signal stuck_warning(time_left: float)
 signal stuck_cleared
+## First touch after a fall. `speed` is how fast the ball was falling.
+signal landed(speed: float, type: PieceData.Type)
+signal bounced
+## Passed a layer after a jelly bounce, or right beside spikes.
+signal trick
+signal close_call
 
 enum FailReason { HAZARD, STUCK }
 
@@ -26,6 +32,12 @@ enum FailReason { HAZARD, STUCK }
 @export var fall_gravity := 6.0
 ## The fall eases towards this speed instead of hitting a hard limit.
 @export var fall_speed := 4.5
+
+@export_group("Pieces")
+## Upward speed from a jelly. Keep the top of the jump below the next layer.
+@export var jelly_speed := 4.7
+## Clearing a layer this close to spikes is a close call. In degrees.
+@export var close_call_degrees := 21.0
 
 @export_group("Stuck rule")
 @export var settled_speed := 0.15
@@ -51,11 +63,11 @@ var _moving_time := 0.0
 var _air_time := 0.0
 var _progress_time := 0.0
 var _warning := false
-var _pulse := 0.0
-var _fade: Tween
+var _from_jelly := false
+var _fall_speed := 0.0
+var _airborne := 0.0
 
-@onready var visual: MeshInstance3D = $Visual
-@onready var material: StandardMaterial3D = visual.material_override
+@onready var plop: Plop = $Plop
 
 
 ## Holds the ball above the rod, ready for release().
@@ -71,26 +83,36 @@ func prepare(rod: Rod, level: LevelData) -> void:
 	_on_flat = false
 	_touched_once = false
 	_reset_timers()
-	if _fade:
-		_fade.kill()
-	material.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
-	material.albedo_color.a = 1.0
-	visual.scale = Vector3.ONE
+	_from_jelly = false
+	_fall_speed = 0.0
+	_airborne = 0.0
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	global_transform = Transform3D(Basis.IDENTITY, RodSpec.lane_position(0.0, RodSpec.DROP_HEIGHT))
 	reset_physics_interpolation()
+	plop.reset()
+
+
+func is_running() -> bool:
+	return _running
+
+
+func is_airborne() -> bool:
+	return _airborne > 0.12
+
+
+## True while the stuck warning runs: Plop is about to fall asleep.
+func is_sleepy() -> bool:
+	return _warning
+
+
+func rod() -> Rod:
+	return _rod
 
 
 func release() -> void:
 	freeze = false
 	_running = true
-
-
-func _process(delta: float) -> void:
-	if _warning:
-		_pulse += delta * TAU * 2.0
-		visual.scale = Vector3.ONE * (1.0 + 0.12 * sin(_pulse))
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
@@ -149,25 +171,47 @@ func _read_contacts(state: PhysicsDirectBodyState3D) -> bool:
 	var touching := false
 	_pushed = false
 	_on_flat = false
+	var type := PieceData.Type.PLATFORM
 	for i in state.get_contact_count():
 		if state.get_contact_collider_object(i) != _rod:
 			_finish()
 			base_reached.emit()
 			return true
 		touching = true
-		if _rod.piece_type_of_shape(state.get_contact_collider_shape(i)) == PieceData.Type.HAZARD:
+		var piece := _rod.piece_of_shape(state.get_contact_collider_shape(i))
+		var on_top := state.get_contact_local_normal(i).y > 0.7
+		if piece.type == PieceData.Type.HAZARD:
 			_fail(FailReason.HAZARD)
 			return true
+		if piece.type == PieceData.Type.CRUMBLE:
+			_rod.crack(piece)
+			type = piece.type
+		elif piece.type == PieceData.Type.BOUNCE and on_top:
+			type = piece.type
+			_rod.wobble(piece)
+		else:
+			# Biscuits do not break a flow chain. Everything else does.
+			_clean = false
 		# The gentlest slope is 10 degrees, a normal of 0.985.
 		if state.get_contact_local_normal(i).y > 0.99:
 			_on_flat = true
 		var sideways := (state.get_contact_collider_position(i) - origin).dot(tangent)
 		if absf(sideways) > RodSpec.BALL_RADIUS * 0.6:
 			_pushed = true
-	if touching:
+	if not touching:
+		_airborne += state.step
+		_fall_speed = maxf(0.0, -state.linear_velocity.y)
+		return false
+	_touched_once = true
+	if _airborne > 0.12:
+		landed.emit(_fall_speed, type)
+	_airborne = 0.0
+	_from_jelly = type == PieceData.Type.BOUNCE
+	if _from_jelly:
 		_clean = false
-		_touched_once = true
-	return touching
+		state.linear_velocity.y = jelly_speed
+		bounced.emit()
+	return true
 
 
 func _cleared_height(index: int) -> float:
@@ -180,6 +224,11 @@ func _clear_layer() -> void:
 	_reset_timers()
 	_rod.set_active_layer(next_layer)
 	layer_cleared.emit(index, _clean)
+	if _from_jelly:
+		trick.emit()
+	if _rod.degrees_to_hazard(global_position, index) < close_call_degrees:
+		close_call.emit()
+	_from_jelly = false
 	_clean = true
 
 
@@ -227,8 +276,6 @@ func _end_warning() -> void:
 	if not _warning:
 		return
 	_warning = false
-	_pulse = 0.0
-	visual.scale = Vector3.ONE
 	stuck_cleared.emit()
 
 
@@ -247,10 +294,6 @@ func _recover(state: PhysicsDirectBodyState3D) -> void:
 
 func _fail(reason: FailReason) -> void:
 	_finish()
-	if reason == FailReason.STUCK:
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_fade = create_tween()
-		_fade.tween_property(material, "albedo_color:a", 0.0, 0.5)
 	run_failed.emit(reason)
 
 

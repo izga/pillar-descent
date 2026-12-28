@@ -1,10 +1,12 @@
-# Pillar Descent
+# Slippycake
 
 A calm physics game for phones, made in Godot 4.8. A ball drops onto a tall rod with platforms and slopes. You never touch the ball: you turn the rod to open a way down.
 
-**Status:** first playable version (milestone M0), with two 10-layer test levels. Hazards, coins, score, stars and saving also work. It has not been tried on a phone yet.
+**Status:** version 0.2.1. 30 made levels, then endless generated ones. Plop the ball, six dessert themes, 11 hats, music and sound, all menus and an Android build. It has not been tried on a phone yet.
 
-The full design is in `game doc & assets/pillar-descent-game-concept.docx`, version 3.1.
+The design is in `game doc & assets/slippycake-game-concept.md`, version 3.3. The Word file next to it has the same content.
+
+The game was called Pillar Descent up to version 0.2.0.
 
 ## Run it
 
@@ -17,12 +19,15 @@ The full design is in `game doc & assets/pillar-descent-game-concept.docx`, vers
 | Drag left or right | Turn the rod |
 | Left / Right arrow | Turn the rod, for testing on a computer |
 | R | Restart the level |
-| Esc | Pause |
+| Esc, or Back on Android | Pause, or close a screen |
 
 ## How to play
 
 - Reach the base to win.
-- Touching a red spiked piece ends the run.
+- Red chilli spikes end the run.
+- Jelly throws Plop up. Biscuits break shortly after he lands.
+- Fall through layers without touching anything to build a chain worth up to 50 points a layer. From the fourth clean layer, coins count double.
+- Passing close to spikes is worth 15 points.
 - A ball that stops making progress is stuck. A ring closes around it for 2 seconds before the run ends.
 
 ## How it works
@@ -42,15 +47,18 @@ These rules shape the feel. Keep them when you change something:
 ## Folders
 
 ```text
-assets/          Sounds, models and textures (empty for now), and LICENSES.md
-levels/          One .tres file per level. Edit them in the Inspector
+assets/          Sounds, font, app icon, and LICENSES.md
+levels/          Levels 1 to 30, one .tres file each. Edit them in the Inspector
 scenes/          main, ball, rod, coin and HUD
 scripts/
-  autoload/      save_game.gd: progress saved on the device
-  data/          Level format, dimensions, score and level rules
-  game/          Rod, ball, camera, level loading and game flow
-  ui/            HUD, stuck ring, stars, tutorial thumb
-tests/           An automated player that checks every level
+  autoload/      save_game.gd (progress on the device), sound.gd (music, effects, vibration)
+  data/          Level format, level generator, themes, hats, Plop's lines, score rules
+  game/          Rod, ball, Plop, cake slices, effects, scenery, camera and game flow
+  tools/         bake_levels.gd: writes the generated levels to levels/
+  ui/            All screens, buttons, icons, speech bubble, stuck ring
+shaders/         Icing, candy cane, Plop's face, sky, screen wipe
+tests/           Automated players, and a tool that takes pictures of the game
+tools/           make_audio.py: makes every sound from code
 ```
 
 ## Where to tune
@@ -70,25 +78,36 @@ Select the root node of the scene and look in the Inspector. The camera is the F
 | Bounce | `scenes/ball/ball.tscn` | Physics Material Override | 0.05 |
 | Friction | `scenes/ball/ball.tscn` | Physics Material Override, keep at 0 | 0 |
 | Stuck rule | `scenes/ball/ball.tscn` | Stuck Rule group | |
-| Camera swing | `scenes/main.tscn` | `side_time`, higher is softer | 0.3 s |
+| Camera swing | `scenes/main.tscn` | `side_time`, higher is softer | 0.26 s |
 | Camera descent | `scenes/main.tscn` | `fall_time`, higher is softer | 0.2 s |
-| Camera tilt and distance | `scenes/main.tscn` | `pitch_degrees`, `distance` | 20°, 15.5 m |
+| Camera tilt and distance | `scenes/main.tscn` | `pitch_degrees`, `distance` | 20°, 13.2 m |
+| Jelly bounce | `scenes/ball/ball.tscn` | `jelly_speed` | 4.7 m/s |
+| Time before a biscuit breaks | `scenes/rod/rod.tscn` | `crumble_time` | 0.4 s |
+| How near counts as a close call | `scenes/ball/ball.tscn` | `close_call_degrees` | 21° |
 | Stuck time limits, star targets | `levels/level_XX.tres` | `settled_limit`, `progress_limit`, `star_2_score`, `star_3_score` | per level |
+| Colours of each theme | `scripts/data/tower_theme.gd` | | |
+| What Plop says | `scripts/data/lines.gd` | | |
 | Sizes and layer spacing | `scripts/data/rod_spec.gd` | | |
 
 If turning still feels uneven, raise `air_braking` and `flat_braking` first.
 
-## Add a level
+## Levels
 
-1. Duplicate `levels/level_02.tres` as `levels/level_03.tres`. Numbers must have no gaps.
-2. Set `id` to 3 and edit the layers. Any angle without a piece is a gap.
-3. Run it. Broken level rules appear as warnings in the Debugger.
+`level_generator.gd` designs each level from its number. Levels 1 to 30 are saved in `levels/`, so you can edit them by hand. From level 31 they are generated while you play.
+
+To add your own, duplicate a file as `level_31.tres`, set its `id` to 31 and edit the layers. Numbers must have no gaps. Broken level rules appear as warnings in the Debugger.
+
+After changing the generator, save the 30 levels again. **This overwrites levels edited by hand:**
+
+```powershell
+C:\Godot\Godot_v4.8-stable_win64.exe --headless --path . --script res://scripts/tools/bake_levels.gd
+```
 
 Angles are degrees around the rod. 0 faces the camera when the level starts, and positive angles go right. A positive slope rolls the ball right.
 
 The raised end of a slope must be next to a gap or another raised end. Otherwise it becomes a wall that shoves the ball sideways.
 
-The low end of a slope should lead to a gap. If two slopes meet at their low ends, they form a valley that stops the ball. Levels 1 and 2 have none.
+The low end of a slope should lead to a gap. If two slopes meet at their low ends, they form a valley that stops the ball. No made level has one.
 
 ## Run the tests
 
@@ -103,13 +122,20 @@ The result is at the end of `playtest.log`: `ALL PASSED`, or the number of failu
 - the rod stays centred and the ball stays in view
 - a fast-spinning rod never pushes a piece into the ball
 
-They cannot tell you whether the game feels good.
+- made and endless levels can be won, and spikes, sleep and restart work
+
+The tests also print how often a clumsy simulated player wins each level. Add `-- quick` for fewer runs. They cannot tell you whether the game feels good.
+
+## Build for Android
+
+1. In Godot, open **Editor > Manage Export Templates** and install the 4.8 templates.
+2. Install a JDK 17 and the Android SDK (platform 36 and build tools 36.1.0). Set both paths in **Editor > Editor Settings > Export > Android**.
+3. Open **Project > Export**, choose **Android** and select **Export Project**.
+
+The package name is `com.izga.slippycake`. It can't change after the first Google Play release. Google Play also needs an AAB signed with your own release key, not the debug APK.
 
 ## Next steps
 
-1. Install the Android build tools with **Project > Setup Android Build**, then try level 1 on a real phone.
-2. Answer the six M0 questions in section 13 of the design document. Tune before adding levels.
-3. Decide how barriers stop the ball on slopes in higher levels.
-4. For M1: ten real levels, sound, and Home and Settings screens.
-
-Levels 1 and 2 are test rods, so they use some pieces earlier than the design allows. Replace them in M1.
+1. Play it on a real phone and answer the questions in section 13 of the design document.
+2. Give it to five people without explaining anything. Note where they stop playing.
+3. Add the daily tower first (design document, section 7), then boosters and sticky pads.

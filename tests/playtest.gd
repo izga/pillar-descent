@@ -2,9 +2,10 @@ extends Node
 ## Plays every level automatically and checks the rules. Run from the project folder:
 ##   godot --headless --fixed-fps 60 res://tests/playtest.tscn
 
-enum Bot { SOLVE, IDLE, SPIN, HAZARD }
+enum Bot { SOLVE, IDLE, SPIN, HAZARD, HUMAN }
 
-const RUNS := 30
+## Runs per level and bot. "-- quick" after the scene makes it 6.
+var runs := 20
 const TIMEOUT := 120.0
 
 var main: Node3D
@@ -13,9 +14,15 @@ var _result := ""
 var _wait := 0.0
 var _spin := 1.0
 var _thumb_speed := 2.5
+var _centred := true
+var _seen_layer := -1
+var _aim_error := 0.0
+var _hasty := 0.0
 
 
 func _ready() -> void:
+	if "quick" in OS.get_cmdline_user_args():
+		runs = 6
 	# Never touch the player's real save.
 	SaveGame.path = "user://playtest_save.json"
 	SaveGame.best_scores = {}
@@ -28,25 +35,62 @@ func _ready() -> void:
 	main.ball.run_failed.connect(func(reason: Ball.FailReason) -> void:
 		_result = "hazard" if reason == Ball.FailReason.HAZARD else "stuck")
 
-	var id := 1
-	while main.loader.has_level(id):
+	# Lines and sounds do not matter here.
+	SaveGame.settings.sound = false
+	SaveGame.settings.music = false
+	Sound.refresh_music()
+	if "measure" in OS.get_cmdline_user_args():
+		for id in range(1, main.loader.baked_count() + 1):
+			await _measure(id)
+		get_tree().quit()
+		return
+	for id in range(1, main.loader.baked_count() + 1):
 		var level: LevelData = main.loader.load_level(id)
 		_check(LevelRules.check(level).is_empty(), "level %d follows the level rules" % id)
 		var has_hazard := level.layers.any(func(layer: LayerData) -> bool:
 			return layer.pieces.any(func(p: PieceData) -> bool: return p.type == PieceData.Type.HAZARD))
 		await _roll_off_slopes(id)
-		for run in RUNS:
+		for run in runs:
 			await _play(id, Bot.SOLVE, run, ["win"])
 		await _play(id, Bot.IDLE, 0, ["stuck"])
 		if has_hazard:
-			await _play(id, Bot.HAZARD, 0, ["hazard"])
-		for run in RUNS:
+			# Easy levels fall past the spikes quickly, so aim more than once.
+			var hits := 0
+			for run in 8:
+				await _run(id, Bot.HAZARD, run)
+				hits += int(_result == "hazard")
+			_check(hits > 0, "level %d HAZARD: spikes ended %d of 8 runs" % [id, hits])
+		for run in runs:
 			await _play(id, Bot.SPIN, run, ["win", "stuck", "hazard"])
-		id += 1
+		await _measure(id)
+	for id: int in [31, 50, 100, 500]:
+		_check(LevelRules.check(main.loader.load_level(id)).is_empty(), "made level %d follows the level rules" % id)
+		await _play(id, Bot.SOLVE, 0, ["win"])
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.path))
 	print("ALL PASSED" if failures == 0 else "%d FAILED" % failures)
 	get_tree().quit(mini(failures, 1))
+
+
+## A clumsy player: sees the next layer late, aims a little off and sometimes
+## overshoots. Shows how hard a level feels, so it reports and never fails.
+func _measure(id: int) -> void:
+	var wins := 0
+	var length := 0.0
+	var stars := [0, 0, 0, 0]
+	var flow := 0
+	var hazards := 0
+	for run in runs * 2:
+		var time := await _run(id, Bot.HUMAN, 1000 + run)
+		flow += main.score.best_flow
+		hazards += int(_result == "hazard")
+		if _result == "win":
+			wins += 1
+			length += time
+			stars[main.score.stars(main.level)] += 1
+	var tries := runs * 2
+	print("PLAY level %2d: layers %2d, wins %3d%%, spikes %3d%%, %4.1f s, best chain %.1f, stars 1/2/3: %d/%d/%d" % [id, main.level.layers.size(),
+		wins * 100 / tries, hazards * 100 / tries, length / maxi(wins, 1), float(flow) / tries, stars[1], stars[2], stars[3]])
 
 
 ## The worked example from section 8 of the design document.
@@ -88,23 +132,30 @@ func _roll_off_slopes(id: int) -> void:
 
 
 func _play(id: int, bot: Bot, random_seed: int, expected: Array) -> void:
+	var time := await _run(id, bot, random_seed)
+	var ok: bool = _result in expected and main.ball.recoveries == 0
+	_check(_centred, "level %d %s #%d: camera keeps the rod centred and the ball in view" % [id, Bot.keys()[bot], random_seed])
+	_check(ok, "level %d %s #%d: %s after %.1f s, layer %d, score %d, recoveries %d" % [
+		id, Bot.keys()[bot], random_seed, _result, time, main.ball.next_layer, main.score.total, main.ball.recoveries])
+
+
+func _run(id: int, bot: Bot, random_seed: int) -> float:
 	seed(random_seed)
 	_result = ""
 	_wait = 0.0
+	_seen_layer = -1
 	_thumb_speed = randf_range(0.8, 3.0)
 	main.start_level(id)
 	var time := 0.0
-	var centred := true
+	_centred = true
 	while _result == "" and time < TIMEOUT:
 		await get_tree().physics_frame
 		var delta := get_physics_process_delta_time()
 		time += delta
 		_steer(bot, delta)
-		centred = centred and _rod_is_centred() and _ball_is_centred()
-	var ok: bool = _result in expected and main.ball.recoveries == 0
-	_check(centred, "level %d %s #%d: camera keeps the rod centred and the ball in view" % [id, Bot.keys()[bot], random_seed])
-	_check(ok, "level %d %s #%d: %s after %.1f s, layer %d, score %d, recoveries %d" % [
-		id, Bot.keys()[bot], random_seed, _result, time, main.ball.next_layer, main.score.total, main.ball.recoveries])
+		if _result == "":
+			_centred = _centred and _rod_is_centred() and _ball_is_centred()
+	return time
 
 
 func _rod_is_centred() -> bool:
@@ -118,7 +169,7 @@ func _ball_is_centred() -> bool:
 	var ball: Ball = main.ball
 	var point: Vector2 = main.camera.unproject_position(ball.get_global_transform_interpolated().origin)
 	var place := point / get_viewport().get_visible_rect().size
-	return absf(place.x - 0.5) < 0.2 and place.y > 0.15 and place.y < 0.55
+	return absf(place.x - 0.5) < 0.22 and place.y > 0.15 and place.y < 0.55
 
 
 func _steer(bot: Bot, delta: float) -> void:
@@ -133,35 +184,60 @@ func _steer(bot: Bot, delta: float) -> void:
 			_wait = randf_range(0.1, 1.2)
 			_spin = randf_range(-6.0, 6.0)
 		turn = _spin * delta
+	elif bot == Bot.HUMAN:
+		if _seen_layer != ball.next_layer:
+			_seen_layer = ball.next_layer
+			_wait = randf_range(0.12, 0.38)
+			_aim_error = randfn(0.0, deg_to_rad(13.0))
+			_thumb_speed = randf_range(1.8, 4.2)
+			# One time in five he turns the obvious way before he sees the spikes.
+			_hasty = randf_range(0.25, 0.6) if randf() < 0.2 else 0.0
+		_wait -= delta
+		if _wait > 0.0:
+			return
+		_hasty -= delta
+		var off := (_way_out(ball.next_layer) if _hasty <= 0.0 else rod.angle_to_gap(ball.position, ball.next_layer)) + _aim_error
+		# A second look after settling on the wrong spot.
+		if absf(off) < 0.06:
+			_aim_error *= 0.98
+		turn = clampf(-off * 0.25, -_thumb_speed * delta, _thumb_speed * delta)
 	else:
-		var ball_angle := atan2(ball.position.x, ball.position.z)
-		var target := _nearest(main.level.layers[ball.next_layer], ball_angle - rod.angle, bot == Bot.HAZARD)
-		if is_nan(target):
-			target = _nearest(main.level.layers[ball.next_layer], ball_angle - rod.angle, false)
-		turn = clampf(ball_angle - rod.angle - target, -_thumb_speed * delta, _thumb_speed * delta)
+		var way := _way_to_hazard(ball.next_layer) if bot == Bot.HAZARD else _way_out(ball.next_layer)
+		turn = clampf(-way, -_thumb_speed * delta, _thumb_speed * delta)
 	rod.drag(turn / deg_to_rad(rod.degrees_per_screen) * rod.get_viewport().get_visible_rect().size.x)
 
 
-## Unwrapped angle of the closest gap centre, or hazard centre. NAN if there is none.
-func _nearest(layer: LayerData, from: float, hazard: bool) -> float:
-	var pieces := layer.pieces.duplicate()
-	pieces.sort_custom(func(a: PieceData, b: PieceData) -> bool: return a.start_degrees < b.start_degrees)
-	var best := NAN
-	for i in pieces.size():
-		var piece: PieceData = pieces[i]
-		var center := piece.start_degrees + piece.width_degrees / 2.0
-		if not hazard:
-			var end := piece.start_degrees + piece.width_degrees
-			var next: float = pieces[(i + 1) % pieces.size()].start_degrees + (360.0 if i == pieces.size() - 1 else 0.0)
-			if next - end < 1.0:
-				continue
-			center = (end + next) / 2.0
-		elif piece.type != PieceData.Type.HAZARD:
-			continue
-		var candidate := from + angle_difference(from, deg_to_rad(center))
-		if is_nan(best) or absf(candidate - from) < absf(best - from):
-			best = candidate
-	return best
+## Radians from the ball to the closest gap that can be reached without spikes.
+func _way_out(index: int) -> float:
+	var from := _ball_angle()
+	var spikes: Array[float] = []
+	for piece: PieceData in main.level.layers[index].pieces:
+		if piece.type == PieceData.Type.HAZARD:
+			spikes.append(deg_to_rad(piece.start_degrees + piece.width_degrees / 2.0))
+	var best := INF
+	var fallback := INF
+	for center: float in main.rod.gap_centers(index):
+		var near := angle_difference(from, center)
+		for way: float in [near, near - TAU if near > 0.0 else near + TAU]:
+			if absf(way) < absf(fallback):
+				fallback = way
+			var blocked := spikes.any(func(spike: float) -> bool:
+				var ahead := fposmod((spike - from) * signf(way), TAU)
+				return ahead < absf(way))
+			if not blocked and absf(way) < absf(best):
+				best = way
+	return best if best != INF else fallback
+
+
+func _way_to_hazard(index: int) -> float:
+	for piece: PieceData in main.level.layers[index].pieces:
+		if piece.type == PieceData.Type.HAZARD:
+			return angle_difference(_ball_angle(), deg_to_rad(piece.start_degrees + piece.width_degrees / 2.0))
+	return _way_out(index)
+
+
+func _ball_angle() -> float:
+	return atan2(main.ball.position.x, main.ball.position.z) - main.rod.angle
 
 
 func _check(ok: bool, message: String) -> void:

@@ -2,28 +2,17 @@
 
 [ext_resource type="Script" path="res://scripts/game/rod.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/props/coin.tscn" id="2"]
+[ext_resource type="Shader" path="res://shaders/rod.gdshader" id="3"]
 
 [sub_resource type="PhysicsMaterial" id="Physics"]
 
-[sub_resource type="StandardMaterial3D" id="Platform"]
-albedo_color = Color(0.52, 0.44, 0.78, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="Slope"]
-albedo_color = Color(0.42, 0.75, 0.85, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="Hazard"]
-albedo_color = Color(0.88, 0.2, 0.24, 1)
-roughness = 0.6
-
-[sub_resource type="StandardMaterial3D" id="RodMaterial"]
-albedo_color = Color(0.93, 0.9, 0.84, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="RodMaterial"]
+shader = ExtResource("3")
 
 [sub_resource type="CylinderMesh" id="RodMesh"]
 material = SubResource("RodMaterial")
 radial_segments = 48
+rings = 1
 
 [node name="Rod" type="AnimatableBody3D"]
 collision_mask = 0
@@ -31,9 +20,6 @@ physics_material_override = SubResource("Physics")
 sync_to_physics = false
 script = ExtResource("1")
 coin_scene = ExtResource("2")
-platform_material = SubResource("Platform")
-slope_material = SubResource("Slope")
-hazard_material = SubResource("Hazard")
 
 [node name="RodMesh" type="MeshInstance3D" parent="."]
 mesh = SubResource("RodMesh")

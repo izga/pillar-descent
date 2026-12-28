@@ -3,13 +3,23 @@ extends Resource
 ## One piece of a layer. Angles are in degrees around the rod: 0 faces the
 ## camera when a level starts, and positive angles go to the right.
 
-enum Type { PLATFORM, SLOPE, HAZARD }
+## PLATFORM cake, SLOPE slide, HAZARD chilli spikes, BOUNCE jelly, CRUMBLE biscuit.
+enum Type { PLATFORM, SLOPE, HAZARD, BOUNCE, CRUMBLE }
 
 @export var type := Type.PLATFORM
 @export_range(0.0, 360.0, 1.0) var start_degrees := 0.0
 @export_range(1.0, 315.0, 1.0) var width_degrees := 90.0
 ## Slopes only. Positive rolls the ball to the right, negative to the left.
 @export_range(-20.0, 20.0, 0.5) var slope_degrees := 0.0
+
+
+static func make(piece_type: Type, start: float, width: float, slope := 0.0) -> PieceData:
+	var piece := PieceData.new()
+	piece.type = piece_type
+	piece.start_degrees = fposmod(roundf(start), 360.0)
+	piece.width_degrees = roundf(width)
+	piece.slope_degrees = slope
+	return piece
 
 
 ## Height of the top surface above the layer, `offset` radians from the start.
