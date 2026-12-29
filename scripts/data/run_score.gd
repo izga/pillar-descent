@@ -9,6 +9,7 @@ const FLOW_STEP := 10
 const FLOW_MAX := 50
 const TRICK := 25
 const CLOSE_CALL := 15
+const SMOOTH_SLIDE := 10
 ## Clean layers in a row before Plop is on a roll and coins count double.
 const FEVER_AT := 4
 
@@ -55,6 +56,10 @@ func add_trick() -> void:
 
 func add_close_call() -> void:
 	total += CLOSE_CALL
+
+
+func add_slide() -> void:
+	total += SMOOTH_SLIDE
 
 
 func add_completion() -> void:

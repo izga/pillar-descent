@@ -41,6 +41,7 @@ func _ready() -> void:
 	ball.bounced.connect(_on_bounced)
 	ball.trick.connect(_on_trick)
 	ball.close_call.connect(_on_close_call)
+	ball.slid.connect(_on_slid)
 	ball.base_reached.connect(_on_base_reached)
 	ball.run_failed.connect(_on_run_failed)
 	ball.stuck_warning.connect(_on_stuck_warning)
@@ -51,7 +52,8 @@ func _ready() -> void:
 	hud.home_pressed.connect(func() -> void: go_to(SaveGame.highest_level, true))
 	hud.play_pressed.connect(_leave_home)
 	hud.wardrobe_toggled.connect(func(open: bool) -> void: camera.closeup = 1.0 if open else 0.25)
-	hud.hat_shown.connect(ball.plop.wear)
+	hud.item_shown.connect(ball.plop.dress)
+	hud.item_shown.connect(fx.dress)
 	hud.follow(ball)
 	start_level(SaveGame.highest_level)
 	show_home()
@@ -240,6 +242,13 @@ func _on_close_call() -> void:
 	hud.popup(ball.global_position + Vector3.UP * 0.5, "Close one! +%d" % RunScore.CLOSE_CALL, Color("ff8d7a"))
 	ball.plop.scare()
 	_talk(Lines.CLOSE, "uhoh", 0.6)
+
+
+func _on_slid() -> void:
+	score.add_slide()
+	hud.popup(ball.global_position, "Smooth slide! +%d" % RunScore.SMOOTH_SLIDE, Color("8fe3ff"))
+	Sound.play("whoosh", 1.4, -6.0)
+	hud.show_score(score)
 
 
 func _on_piece_broken(at: Vector3) -> void:

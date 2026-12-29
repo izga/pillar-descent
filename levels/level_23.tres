@@ -6,550 +6,514 @@
 
 [sub_resource type="Resource" id="Resource_syh0r"]
 script = ExtResource("2_4e1ui")
-type = 1
-start_degrees = 322.0
-width_degrees = 80.0
-slope_degrees = -16.0
+start_degrees = 83.0
+width_degrees = 140.0
 
 [sub_resource type="Resource" id="Resource_tuvfo"]
 script = ExtResource("2_4e1ui")
-start_degrees = 97.0
-width_degrees = 144.0
+start_degrees = 304.0
+width_degrees = 139.0
 
 [sub_resource type="Resource" id="Resource_ictnu"]
 script = ExtResource("1_k4ecv")
+card = "turn"
 pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_syh0r"), SubResource("Resource_tuvfo")])
-coin_degrees = Array[float]([293.0])
+coin_degrees = Array[float]([322.0, 293.0, 264.0])
 
 [sub_resource type="Resource" id="Resource_3wjdn"]
-script = ExtResource("2_4e1ui")
-start_degrees = 184.0
-width_degrees = 157.0
-
-[sub_resource type="Resource" id="Resource_p0i07"]
-script = ExtResource("2_4e1ui")
-type = 2
-start_degrees = 341.0
-width_degrees = 37.0
-
-[sub_resource type="Resource" id="Resource_y66sv"]
-script = ExtResource("2_4e1ui")
-start_degrees = 18.0
-width_degrees = 85.0
-
-[sub_resource type="Resource" id="Resource_m1rkt"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_3wjdn"), SubResource("Resource_p0i07"), SubResource("Resource_y66sv")])
-coin_degrees = Array[float]([226.0, 185.0, 144.0])
-
-[sub_resource type="Resource" id="Resource_1a4qe"]
-script = ExtResource("2_4e1ui")
-start_degrees = 311.0
-width_degrees = 279.0
-
-[sub_resource type="Resource" id="Resource_s4ngs"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_1a4qe")])
-
-[sub_resource type="Resource" id="Resource_ofd3j"]
-script = ExtResource("2_4e1ui")
-start_degrees = 241.0
-width_degrees = 228.0
-
-[sub_resource type="Resource" id="Resource_6m4e1"]
-script = ExtResource("2_4e1ui")
-type = 2
-start_degrees = 109.0
-width_degrees = 37.0
-
-[sub_resource type="Resource" id="Resource_lk6i2"]
-script = ExtResource("2_4e1ui")
-start_degrees = 146.0
-width_degrees = 14.0
-
-[sub_resource type="Resource" id="Resource_hat80"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_ofd3j"), SubResource("Resource_6m4e1"), SubResource("Resource_lk6i2")])
-coin_degrees = Array[float]([242.0, 221.0, 200.0])
-
-[sub_resource type="Resource" id="Resource_7pfvr"]
-script = ExtResource("2_4e1ui")
-type = 1
-start_degrees = 138.0
-width_degrees = 62.0
-slope_degrees = -17.0
-
-[sub_resource type="Resource" id="Resource_xnvlh"]
-script = ExtResource("2_4e1ui")
-type = 1
-start_degrees = 200.0
-width_degrees = 62.0
-slope_degrees = 17.0
-
-[sub_resource type="Resource" id="Resource_8qjh3"]
-script = ExtResource("2_4e1ui")
-start_degrees = 330.0
-width_degrees = 100.0
-
-[sub_resource type="Resource" id="Resource_c520i"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_7pfvr"), SubResource("Resource_xnvlh"), SubResource("Resource_8qjh3")])
-coin_degrees = Array[float]([110.0, 290.0])
-
-[sub_resource type="Resource" id="Resource_xs15k"]
-script = ExtResource("2_4e1ui")
-start_degrees = 298.0
-width_degrees = 237.0
-
-[sub_resource type="Resource" id="Resource_rgoc3"]
-script = ExtResource("2_4e1ui")
-type = 2
-start_degrees = 175.0
-width_degrees = 28.0
-
-[sub_resource type="Resource" id="Resource_aigti"]
-script = ExtResource("2_4e1ui")
-start_degrees = 203.0
-width_degrees = 14.0
-
-[sub_resource type="Resource" id="Resource_sr81u"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_xs15k"), SubResource("Resource_rgoc3"), SubResource("Resource_aigti")])
-coin_degrees = Array[float]([257.0])
-
-[sub_resource type="Resource" id="Resource_xwcn0"]
-script = ExtResource("2_4e1ui")
-start_degrees = 278.0
-width_degrees = 237.0
-
-[sub_resource type="Resource" id="Resource_pkudk"]
-script = ExtResource("2_4e1ui")
-type = 2
-start_degrees = 155.0
-width_degrees = 28.0
-
-[sub_resource type="Resource" id="Resource_bdk52"]
-script = ExtResource("2_4e1ui")
-start_degrees = 183.0
-width_degrees = 14.0
-
-[sub_resource type="Resource" id="Resource_0mmpp"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_xwcn0"), SubResource("Resource_pkudk"), SubResource("Resource_bdk52")])
-coin_degrees = Array[float]([238.0])
-
-[sub_resource type="Resource" id="Resource_657n8"]
-script = ExtResource("2_4e1ui")
-start_degrees = 259.0
-width_degrees = 279.0
-
-[sub_resource type="Resource" id="Resource_dr8ip"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_657n8")])
-coin_degrees = Array[float]([219.0])
-
-[sub_resource type="Resource" id="Resource_2htgh"]
-script = ExtResource("2_4e1ui")
-start_degrees = 172.0
-width_degrees = 23.0
-
-[sub_resource type="Resource" id="Resource_h27vf"]
-script = ExtResource("2_4e1ui")
-type = 3
-start_degrees = 195.0
-width_degrees = 48.0
-
-[sub_resource type="Resource" id="Resource_snogd"]
-script = ExtResource("2_4e1ui")
-start_degrees = 243.0
-width_degrees = 208.0
-
-[sub_resource type="Resource" id="Resource_tbwfv"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_2htgh"), SubResource("Resource_h27vf"), SubResource("Resource_snogd")])
-coin_degrees = Array[float]([184.0, 158.0, 132.0])
-
-[sub_resource type="Resource" id="Resource_b58lg"]
-script = ExtResource("2_4e1ui")
-start_degrees = 81.0
-width_degrees = 15.0
-
-[sub_resource type="Resource" id="Resource_2l7yd"]
-script = ExtResource("2_4e1ui")
-type = 4
-start_degrees = 96.0
-width_degrees = 72.0
-
-[sub_resource type="Resource" id="Resource_3jg3y"]
-script = ExtResource("2_4e1ui")
-start_degrees = 168.0
-width_degrees = 141.0
-
-[sub_resource type="Resource" id="Resource_k6d4v"]
-script = ExtResource("2_4e1ui")
-type = 2
-start_degrees = 309.0
-width_degrees = 37.0
-
-[sub_resource type="Resource" id="Resource_h4xqi"]
-script = ExtResource("2_4e1ui")
-start_degrees = 346.0
-width_degrees = 14.0
-
-[sub_resource type="Resource" id="Resource_0jrb8"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_b58lg"), SubResource("Resource_2l7yd"), SubResource("Resource_3jg3y"), SubResource("Resource_k6d4v"), SubResource("Resource_h4xqi")])
-coin_degrees = Array[float]([95.0, 68.0, 40.0])
-
-[sub_resource type="Resource" id="Resource_okkfq"]
-script = ExtResource("2_4e1ui")
-start_degrees = 307.0
-width_degrees = 57.0
-
-[sub_resource type="Resource" id="Resource_hak3b"]
-script = ExtResource("2_4e1ui")
-type = 4
-start_degrees = 4.0
-width_degrees = 72.0
-
-[sub_resource type="Resource" id="Resource_obg2b"]
-script = ExtResource("2_4e1ui")
-start_degrees = 76.0
-width_degrees = 42.0
-
-[sub_resource type="Resource" id="Resource_585jc"]
-script = ExtResource("2_4e1ui")
-type = 2
-start_degrees = 118.0
-width_degrees = 37.0
-
-[sub_resource type="Resource" id="Resource_vu571"]
-script = ExtResource("2_4e1ui")
-start_degrees = 155.0
-width_degrees = 71.0
-
-[sub_resource type="Resource" id="Resource_ebs7r"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_okkfq"), SubResource("Resource_hak3b"), SubResource("Resource_obg2b"), SubResource("Resource_585jc"), SubResource("Resource_vu571")])
-coin_degrees = Array[float]([347.0, 307.0, 267.0])
-
-[sub_resource type="Resource" id="Resource_22g17"]
-script = ExtResource("2_4e1ui")
-start_degrees = 182.0
-width_degrees = 279.0
-
-[sub_resource type="Resource" id="Resource_2vquw"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_22g17")])
-coin_degrees = Array[float]([217.0, 179.0, 141.0])
-
-[sub_resource type="Resource" id="Resource_bsynb"]
-script = ExtResource("2_4e1ui")
-start_degrees = 109.0
-width_degrees = 228.0
-
-[sub_resource type="Resource" id="Resource_bbdjm"]
-script = ExtResource("2_4e1ui")
-type = 2
-start_degrees = 337.0
-width_degrees = 37.0
-
-[sub_resource type="Resource" id="Resource_1vnp0"]
-script = ExtResource("2_4e1ui")
-start_degrees = 14.0
-width_degrees = 14.0
-
-[sub_resource type="Resource" id="Resource_o4f7r"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_bsynb"), SubResource("Resource_bbdjm"), SubResource("Resource_1vnp0")])
-coin_degrees = Array[float]([112.0, 90.0, 68.0])
-
-[sub_resource type="Resource" id="Resource_lgi8e"]
-script = ExtResource("2_4e1ui")
-type = 1
-start_degrees = 26.0
-width_degrees = 80.0
-slope_degrees = 13.0
-
-[sub_resource type="Resource" id="Resource_jx6yl"]
-script = ExtResource("2_4e1ui")
-start_degrees = 187.0
-width_degrees = 144.0
-
-[sub_resource type="Resource" id="Resource_dugcu"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_lgi8e"), SubResource("Resource_jx6yl")])
-coin_degrees = Array[float]([135.0])
-
-[sub_resource type="Resource" id="Resource_q46pq"]
-script = ExtResource("2_4e1ui")
-start_degrees = 326.0
-width_degrees = 34.0
-
-[sub_resource type="Resource" id="Resource_08u1c"]
-script = ExtResource("2_4e1ui")
-type = 2
-width_degrees = 37.0
-
-[sub_resource type="Resource" id="Resource_t0jm8"]
-script = ExtResource("2_4e1ui")
-start_degrees = 37.0
-width_degrees = 74.0
-
-[sub_resource type="Resource" id="Resource_uvkas"]
-script = ExtResource("2_4e1ui")
-type = 4
-start_degrees = 111.0
-width_degrees = 72.0
-
-[sub_resource type="Resource" id="Resource_siutn"]
-script = ExtResource("2_4e1ui")
-start_degrees = 183.0
-width_degrees = 62.0
-
-[sub_resource type="Resource" id="Resource_3d16v"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_q46pq"), SubResource("Resource_08u1c"), SubResource("Resource_t0jm8"), SubResource("Resource_uvkas"), SubResource("Resource_siutn")])
-
-[sub_resource type="Resource" id="Resource_o2wfj"]
-script = ExtResource("2_4e1ui")
-start_degrees = 357.0
-width_degrees = 279.0
-
-[sub_resource type="Resource" id="Resource_00i54"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_o2wfj")])
-coin_degrees = Array[float]([317.0])
-
-[sub_resource type="Resource" id="Resource_djwd4"]
-script = ExtResource("2_4e1ui")
-start_degrees = 33.0
-width_degrees = 14.0
-
-[sub_resource type="Resource" id="Resource_xp683"]
-script = ExtResource("2_4e1ui")
-type = 2
-start_degrees = 47.0
-width_degrees = 28.0
-
-[sub_resource type="Resource" id="Resource_uid7g"]
-script = ExtResource("2_4e1ui")
-start_degrees = 75.0
-width_degrees = 237.0
-
-[sub_resource type="Resource" id="Resource_yvkdi"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_djwd4"), SubResource("Resource_xp683"), SubResource("Resource_uid7g")])
-coin_degrees = Array[float]([353.0])
-
-[sub_resource type="Resource" id="Resource_djfbn"]
-script = ExtResource("2_4e1ui")
-start_degrees = 47.0
-width_degrees = 279.0
-
-[sub_resource type="Resource" id="Resource_13ulu"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_djfbn")])
-coin_degrees = Array[float]([7.0])
-
-[sub_resource type="Resource" id="Resource_cj2ey"]
-script = ExtResource("2_4e1ui")
-start_degrees = 309.0
-width_degrees = 22.0
-
-[sub_resource type="Resource" id="Resource_fx638"]
-script = ExtResource("2_4e1ui")
-type = 4
-start_degrees = 331.0
-width_degrees = 72.0
-
-[sub_resource type="Resource" id="Resource_q2dvj"]
 script = ExtResource("2_4e1ui")
 start_degrees = 43.0
 width_degrees = 103.0
 
-[sub_resource type="Resource" id="Resource_5re8n"]
+[sub_resource type="Resource" id="Resource_p0i07"]
+script = ExtResource("2_4e1ui")
+start_degrees = 301.0
+width_degrees = 102.0
+
+[sub_resource type="Resource" id="Resource_y66sv"]
 script = ExtResource("2_4e1ui")
 type = 2
-start_degrees = 146.0
-width_degrees = 37.0
-
-[sub_resource type="Resource" id="Resource_xf7tw"]
-script = ExtResource("2_4e1ui")
-start_degrees = 183.0
+start_degrees = 256.0
 width_degrees = 45.0
 
-[sub_resource type="Resource" id="Resource_5fpxt"]
+[sub_resource type="Resource" id="Resource_m1rkt"]
+script = ExtResource("2_4e1ui")
+start_degrees = 227.0
+width_degrees = 29.0
+
+[sub_resource type="Resource" id="Resource_1a4qe"]
 script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_cj2ey"), SubResource("Resource_fx638"), SubResource("Resource_q2dvj"), SubResource("Resource_5re8n"), SubResource("Resource_xf7tw")])
-coin_degrees = Array[float]([327.0, 298.0, 269.0])
+card = "hurry"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_3wjdn"), SubResource("Resource_p0i07"), SubResource("Resource_y66sv"), SubResource("Resource_m1rkt")])
+coin_degrees = Array[float]([187.0])
 
-[sub_resource type="Resource" id="Resource_hc0h7"]
-script = ExtResource("2_4e1ui")
-start_degrees = 331.0
-width_degrees = 279.0
-
-[sub_resource type="Resource" id="Resource_hcusy"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_hc0h7")])
-coin_degrees = Array[float]([290.0])
-
-[sub_resource type="Resource" id="Resource_blm0k"]
-script = ExtResource("2_4e1ui")
-start_degrees = 8.0
-width_degrees = 279.0
-
-[sub_resource type="Resource" id="Resource_5i3t3"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_blm0k")])
-coin_degrees = Array[float]([327.0])
-
-[sub_resource type="Resource" id="Resource_t8ojr"]
-script = ExtResource("2_4e1ui")
-start_degrees = 333.0
-width_degrees = 279.0
-
-[sub_resource type="Resource" id="Resource_d8nes"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_t8ojr")])
-coin_degrees = Array[float]([292.0])
-
-[sub_resource type="Resource" id="Resource_2rwv0"]
-script = ExtResource("2_4e1ui")
-start_degrees = 300.0
-width_degrees = 237.0
-
-[sub_resource type="Resource" id="Resource_uwbjd"]
-script = ExtResource("2_4e1ui")
-type = 2
-start_degrees = 177.0
-width_degrees = 28.0
-
-[sub_resource type="Resource" id="Resource_2bvvq"]
-script = ExtResource("2_4e1ui")
-start_degrees = 205.0
-width_degrees = 14.0
-
-[sub_resource type="Resource" id="Resource_p3q8d"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_2rwv0"), SubResource("Resource_uwbjd"), SubResource("Resource_2bvvq")])
-coin_degrees = Array[float]([259.0])
-
-[sub_resource type="Resource" id="Resource_131mq"]
-script = ExtResource("2_4e1ui")
-type = 1
-start_degrees = 221.0
-width_degrees = 80.0
-slope_degrees = -17.0
-
-[sub_resource type="Resource" id="Resource_pmftm"]
-script = ExtResource("2_4e1ui")
-start_degrees = 356.0
-width_degrees = 144.0
-
-[sub_resource type="Resource" id="Resource_6konq"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_131mq"), SubResource("Resource_pmftm")])
-coin_degrees = Array[float]([192.0])
-
-[sub_resource type="Resource" id="Resource_15hm7"]
-script = ExtResource("2_4e1ui")
-start_degrees = 338.0
-width_degrees = 14.0
-
-[sub_resource type="Resource" id="Resource_vhk2x"]
-script = ExtResource("2_4e1ui")
-type = 2
-start_degrees = 352.0
-width_degrees = 37.0
-
-[sub_resource type="Resource" id="Resource_sxveu"]
-script = ExtResource("2_4e1ui")
-start_degrees = 29.0
-width_degrees = 228.0
-
-[sub_resource type="Resource" id="Resource_gjn6s"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_15hm7"), SubResource("Resource_vhk2x"), SubResource("Resource_sxveu")])
-
-[sub_resource type="Resource" id="Resource_els7p"]
-script = ExtResource("2_4e1ui")
-start_degrees = 10.0
-width_degrees = 14.0
-
-[sub_resource type="Resource" id="Resource_4t518"]
-script = ExtResource("2_4e1ui")
-type = 2
-start_degrees = 24.0
-width_degrees = 28.0
-
-[sub_resource type="Resource" id="Resource_637qo"]
-script = ExtResource("2_4e1ui")
-start_degrees = 52.0
-width_degrees = 237.0
-
-[sub_resource type="Resource" id="Resource_jt2em"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_els7p"), SubResource("Resource_4t518"), SubResource("Resource_637qo")])
-coin_degrees = Array[float]([329.0])
-
-[sub_resource type="Resource" id="Resource_lg3gv"]
-script = ExtResource("2_4e1ui")
-start_degrees = 40.0
-width_degrees = 279.0
-
-[sub_resource type="Resource" id="Resource_f7221"]
-script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_lg3gv")])
-coin_degrees = Array[float]([0.0])
-
-[sub_resource type="Resource" id="Resource_sk2ym"]
-script = ExtResource("2_4e1ui")
-start_degrees = 55.0
-width_degrees = 14.0
-
-[sub_resource type="Resource" id="Resource_1wdrf"]
+[sub_resource type="Resource" id="Resource_s4ngs"]
 script = ExtResource("2_4e1ui")
 type = 2
 start_degrees = 69.0
-width_degrees = 28.0
+width_degrees = 33.0
 
-[sub_resource type="Resource" id="Resource_ctqhl"]
+[sub_resource type="Resource" id="Resource_ofd3j"]
 script = ExtResource("2_4e1ui")
-start_degrees = 97.0
-width_degrees = 237.0
+start_degrees = 312.0
+width_degrees = 117.0
 
-[sub_resource type="Resource" id="Resource_tfb15"]
+[sub_resource type="Resource" id="Resource_6m4e1"]
+script = ExtResource("2_4e1ui")
+start_degrees = 196.0
+width_degrees = 116.0
+
+[sub_resource type="Resource" id="Resource_lk6i2"]
+script = ExtResource("2_4e1ui")
+start_degrees = 102.0
+width_degrees = 12.0
+
+[sub_resource type="Resource" id="Resource_hat80"]
 script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_sk2ym"), SubResource("Resource_1wdrf"), SubResource("Resource_ctqhl")])
-coin_degrees = Array[float]([15.0])
+card = "drop"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_s4ngs"), SubResource("Resource_ofd3j"), SubResource("Resource_6m4e1"), SubResource("Resource_lk6i2")])
+coin_degrees = Array[float]([155.0])
 
-[sub_resource type="Resource" id="Resource_twgwx"]
+[sub_resource type="Resource" id="Resource_7pfvr"]
 script = ExtResource("2_4e1ui")
-start_degrees = 87.0
-width_degrees = 14.0
+type = 4
+start_degrees = 124.0
+width_degrees = 62.0
 
-[sub_resource type="Resource" id="Resource_g500w"]
+[sub_resource type="Resource" id="Resource_xnvlh"]
+script = ExtResource("2_4e1ui")
+start_degrees = 335.0
+width_degrees = 149.0
+
+[sub_resource type="Resource" id="Resource_8qjh3"]
+script = ExtResource("2_4e1ui")
+start_degrees = 186.0
+width_degrees = 149.0
+
+[sub_resource type="Resource" id="Resource_c520i"]
+script = ExtResource("1_k4ecv")
+card = "door"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_7pfvr"), SubResource("Resource_xnvlh"), SubResource("Resource_8qjh3")])
+
+[sub_resource type="Resource" id="Resource_xs15k"]
+script = ExtResource("2_4e1ui")
+start_degrees = 220.0
+width_degrees = 139.0
+
+[sub_resource type="Resource" id="Resource_rgoc3"]
+script = ExtResource("2_4e1ui")
+start_degrees = 359.0
+width_degrees = 139.0
+
+[sub_resource type="Resource" id="Resource_aigti"]
+script = ExtResource("1_k4ecv")
+card = "drop"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_xs15k"), SubResource("Resource_rgoc3")])
+coin_degrees = Array[float]([179.0])
+
+[sub_resource type="Resource" id="Resource_sr81u"]
+script = ExtResource("2_4e1ui")
+type = 4
+start_degrees = 227.0
+width_degrees = 62.0
+
+[sub_resource type="Resource" id="Resource_xwcn0"]
+script = ExtResource("2_4e1ui")
+start_degrees = 289.0
+width_degrees = 12.0
+
+[sub_resource type="Resource" id="Resource_pkudk"]
 script = ExtResource("2_4e1ui")
 type = 2
-start_degrees = 101.0
-width_degrees = 28.0
+start_degrees = 301.0
+width_degrees = 33.0
 
-[sub_resource type="Resource" id="Resource_qwjjd"]
+[sub_resource type="Resource" id="Resource_bdk52"]
 script = ExtResource("2_4e1ui")
-start_degrees = 129.0
-width_degrees = 237.0
+start_degrees = 334.0
+width_degrees = 127.0
 
-[sub_resource type="Resource" id="Resource_n6p3d"]
+[sub_resource type="Resource" id="Resource_0mmpp"]
+script = ExtResource("2_4e1ui")
+start_degrees = 101.0
+width_degrees = 126.0
+
+[sub_resource type="Resource" id="Resource_657n8"]
 script = ExtResource("1_k4ecv")
-pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_twgwx"), SubResource("Resource_g500w"), SubResource("Resource_qwjjd")])
-coin_degrees = Array[float]([47.0])
+card = "door"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_sr81u"), SubResource("Resource_xwcn0"), SubResource("Resource_pkudk"), SubResource("Resource_bdk52"), SubResource("Resource_0mmpp")])
+coin_degrees = Array[float]([219.0, 258.0])
+
+[sub_resource type="Resource" id="Resource_dr8ip"]
+script = ExtResource("2_4e1ui")
+type = 4
+start_degrees = 309.0
+width_degrees = 62.0
+
+[sub_resource type="Resource" id="Resource_2htgh"]
+script = ExtResource("2_4e1ui")
+start_degrees = 11.0
+width_degrees = 12.0
+
+[sub_resource type="Resource" id="Resource_h27vf"]
+script = ExtResource("2_4e1ui")
+type = 2
+start_degrees = 23.0
+width_degrees = 33.0
+
+[sub_resource type="Resource" id="Resource_snogd"]
+script = ExtResource("2_4e1ui")
+start_degrees = 56.0
+width_degrees = 127.0
+
+[sub_resource type="Resource" id="Resource_tbwfv"]
+script = ExtResource("2_4e1ui")
+start_degrees = 183.0
+width_degrees = 126.0
+
+[sub_resource type="Resource" id="Resource_b58lg"]
+script = ExtResource("1_k4ecv")
+card = "door"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_dr8ip"), SubResource("Resource_2htgh"), SubResource("Resource_h27vf"), SubResource("Resource_snogd"), SubResource("Resource_tbwfv")])
+coin_degrees = Array[float]([299.0, 340.0])
+
+[sub_resource type="Resource" id="Resource_2l7yd"]
+script = ExtResource("2_4e1ui")
+start_degrees = 104.0
+width_degrees = 140.0
+
+[sub_resource type="Resource" id="Resource_3jg3y"]
+script = ExtResource("2_4e1ui")
+start_degrees = 244.0
+width_degrees = 139.0
+
+[sub_resource type="Resource" id="Resource_k6d4v"]
+script = ExtResource("1_k4ecv")
+card = "turn"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_2l7yd"), SubResource("Resource_3jg3y")])
+coin_degrees = Array[float]([13.0, 38.0, 63.0])
+
+[sub_resource type="Resource" id="Resource_h4xqi"]
+script = ExtResource("2_4e1ui")
+start_degrees = 315.0
+width_degrees = 9.0
+
+[sub_resource type="Resource" id="Resource_0jrb8"]
+script = ExtResource("2_4e1ui")
+type = 2
+start_degrees = 324.0
+width_degrees = 33.0
+
+[sub_resource type="Resource" id="Resource_okkfq"]
+script = ExtResource("2_4e1ui")
+start_degrees = 357.0
+width_degrees = 119.0
+
+[sub_resource type="Resource" id="Resource_hak3b"]
+script = ExtResource("2_4e1ui")
+start_degrees = 116.0
+width_degrees = 118.0
+
+[sub_resource type="Resource" id="Resource_obg2b"]
+script = ExtResource("1_k4ecv")
+card = "gate"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_h4xqi"), SubResource("Resource_0jrb8"), SubResource("Resource_okkfq"), SubResource("Resource_hak3b")])
+coin_degrees = Array[float]([137.0, 179.0, 221.0, 274.0])
+
+[sub_resource type="Resource" id="Resource_585jc"]
+script = ExtResource("2_4e1ui")
+type = 4
+start_degrees = 334.0
+width_degrees = 62.0
+
+[sub_resource type="Resource" id="Resource_vu571"]
+script = ExtResource("2_4e1ui")
+start_degrees = 36.0
+width_degrees = 12.0
+
+[sub_resource type="Resource" id="Resource_ebs7r"]
+script = ExtResource("2_4e1ui")
+type = 2
+start_degrees = 48.0
+width_degrees = 33.0
+
+[sub_resource type="Resource" id="Resource_22g17"]
+script = ExtResource("2_4e1ui")
+start_degrees = 81.0
+width_degrees = 127.0
+
+[sub_resource type="Resource" id="Resource_2vquw"]
+script = ExtResource("2_4e1ui")
+start_degrees = 208.0
+width_degrees = 126.0
+
+[sub_resource type="Resource" id="Resource_bsynb"]
+script = ExtResource("1_k4ecv")
+card = "door"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_585jc"), SubResource("Resource_vu571"), SubResource("Resource_ebs7r"), SubResource("Resource_22g17"), SubResource("Resource_2vquw")])
+coin_degrees = Array[float]([320.0, 5.0])
+
+[sub_resource type="Resource" id="Resource_bbdjm"]
+script = ExtResource("2_4e1ui")
+type = 4
+start_degrees = 261.0
+width_degrees = 62.0
+
+[sub_resource type="Resource" id="Resource_1vnp0"]
+script = ExtResource("2_4e1ui")
+start_degrees = 249.0
+width_degrees = 12.0
+
+[sub_resource type="Resource" id="Resource_o4f7r"]
+script = ExtResource("2_4e1ui")
+type = 2
+start_degrees = 216.0
+width_degrees = 33.0
+
+[sub_resource type="Resource" id="Resource_lgi8e"]
+script = ExtResource("2_4e1ui")
+start_degrees = 89.0
+width_degrees = 127.0
+
+[sub_resource type="Resource" id="Resource_jx6yl"]
+script = ExtResource("2_4e1ui")
+start_degrees = 323.0
+width_degrees = 126.0
+
+[sub_resource type="Resource" id="Resource_dugcu"]
+script = ExtResource("1_k4ecv")
+card = "door"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_bbdjm"), SubResource("Resource_1vnp0"), SubResource("Resource_o4f7r"), SubResource("Resource_lgi8e"), SubResource("Resource_jx6yl")])
+coin_degrees = Array[float]([328.0, 292.0])
+
+[sub_resource type="Resource" id="Resource_q46pq"]
+script = ExtResource("2_4e1ui")
+start_degrees = 161.0
+width_degrees = 10.0
+
+[sub_resource type="Resource" id="Resource_08u1c"]
+script = ExtResource("2_4e1ui")
+type = 2
+start_degrees = 128.0
+width_degrees = 33.0
+
+[sub_resource type="Resource" id="Resource_t0jm8"]
+script = ExtResource("2_4e1ui")
+start_degrees = 36.0
+width_degrees = 92.0
+
+[sub_resource type="Resource" id="Resource_uvkas"]
+script = ExtResource("2_4e1ui")
+type = 1
+start_degrees = 252.0
+slope_degrees = -17.0
+
+[sub_resource type="Resource" id="Resource_siutn"]
+script = ExtResource("1_k4ecv")
+card = "slide"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_q46pq"), SubResource("Resource_08u1c"), SubResource("Resource_t0jm8"), SubResource("Resource_uvkas")])
+coin_degrees = Array[float]([272.0, 212.0])
+
+[sub_resource type="Resource" id="Resource_3d16v"]
+script = ExtResource("2_4e1ui")
+start_degrees = 322.0
+width_degrees = 140.0
+
+[sub_resource type="Resource" id="Resource_o2wfj"]
+script = ExtResource("2_4e1ui")
+start_degrees = 183.0
+width_degrees = 139.0
+
+[sub_resource type="Resource" id="Resource_00i54"]
+script = ExtResource("1_k4ecv")
+card = "turn"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_3d16v"), SubResource("Resource_o2wfj")])
+coin_degrees = Array[float]([184.0, 163.0, 143.0])
+
+[sub_resource type="Resource" id="Resource_djwd4"]
+script = ExtResource("2_4e1ui")
+type = 2
+start_degrees = 227.0
+width_degrees = 33.0
+
+[sub_resource type="Resource" id="Resource_xp683"]
+script = ExtResource("2_4e1ui")
+start_degrees = 260.0
+width_degrees = 117.0
+
+[sub_resource type="Resource" id="Resource_uid7g"]
+script = ExtResource("2_4e1ui")
+start_degrees = 17.0
+width_degrees = 116.0
+
+[sub_resource type="Resource" id="Resource_yvkdi"]
+script = ExtResource("2_4e1ui")
+start_degrees = 215.0
+width_degrees = 12.0
+
+[sub_resource type="Resource" id="Resource_djfbn"]
+script = ExtResource("1_k4ecv")
+card = "drop"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_djwd4"), SubResource("Resource_xp683"), SubResource("Resource_uid7g"), SubResource("Resource_yvkdi")])
+coin_degrees = Array[float]([174.0])
+
+[sub_resource type="Resource" id="Resource_13ulu"]
+script = ExtResource("2_4e1ui")
+start_degrees = 230.0
+width_degrees = 139.0
+
+[sub_resource type="Resource" id="Resource_cj2ey"]
+script = ExtResource("2_4e1ui")
+start_degrees = 9.0
+width_degrees = 139.0
+
+[sub_resource type="Resource" id="Resource_fx638"]
+script = ExtResource("1_k4ecv")
+card = "drop"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_13ulu"), SubResource("Resource_cj2ey")])
+coin_degrees = Array[float]([189.0])
+
+[sub_resource type="Resource" id="Resource_q2dvj"]
+script = ExtResource("2_4e1ui")
+start_degrees = 321.0
+width_degrees = 140.0
+
+[sub_resource type="Resource" id="Resource_5re8n"]
+script = ExtResource("2_4e1ui")
+start_degrees = 101.0
+width_degrees = 139.0
+
+[sub_resource type="Resource" id="Resource_xf7tw"]
+script = ExtResource("1_k4ecv")
+card = "turn"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_q2dvj"), SubResource("Resource_5re8n")])
+coin_degrees = Array[float]([225.0, 252.0, 280.0])
+
+[sub_resource type="Resource" id="Resource_5fpxt"]
+script = ExtResource("2_4e1ui")
+start_degrees = 62.0
+width_degrees = 105.0
+
+[sub_resource type="Resource" id="Resource_hc0h7"]
+script = ExtResource("2_4e1ui")
+start_degrees = 317.0
+width_degrees = 105.0
+
+[sub_resource type="Resource" id="Resource_hcusy"]
+script = ExtResource("2_4e1ui")
+type = 2
+start_degrees = 272.0
+width_degrees = 45.0
+
+[sub_resource type="Resource" id="Resource_blm0k"]
+script = ExtResource("2_4e1ui")
+start_degrees = 248.0
+width_degrees = 24.0
+
+[sub_resource type="Resource" id="Resource_5i3t3"]
+script = ExtResource("1_k4ecv")
+card = "hurry"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_5fpxt"), SubResource("Resource_hc0h7"), SubResource("Resource_hcusy"), SubResource("Resource_blm0k")])
+coin_degrees = Array[float]([208.0])
+
+[sub_resource type="Resource" id="Resource_t8ojr"]
+script = ExtResource("2_4e1ui")
+type = 2
+start_degrees = 273.0
+width_degrees = 33.0
+
+[sub_resource type="Resource" id="Resource_d8nes"]
+script = ExtResource("2_4e1ui")
+start_degrees = 306.0
+width_degrees = 117.0
+
+[sub_resource type="Resource" id="Resource_2rwv0"]
+script = ExtResource("2_4e1ui")
+start_degrees = 63.0
+width_degrees = 116.0
+
+[sub_resource type="Resource" id="Resource_uwbjd"]
+script = ExtResource("2_4e1ui")
+start_degrees = 261.0
+width_degrees = 12.0
+
+[sub_resource type="Resource" id="Resource_2bvvq"]
+script = ExtResource("1_k4ecv")
+card = "drop"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_t8ojr"), SubResource("Resource_d8nes"), SubResource("Resource_2rwv0"), SubResource("Resource_uwbjd")])
+coin_degrees = Array[float]([220.0])
+
+[sub_resource type="Resource" id="Resource_p3q8d"]
+script = ExtResource("2_4e1ui")
+type = 3
+start_degrees = 226.0
+width_degrees = 45.0
+
+[sub_resource type="Resource" id="Resource_131mq"]
+script = ExtResource("2_4e1ui")
+type = 2
+start_degrees = 271.0
+width_degrees = 40.0
+
+[sub_resource type="Resource" id="Resource_pmftm"]
+script = ExtResource("2_4e1ui")
+start_degrees = 311.0
+width_degrees = 32.0
+
+[sub_resource type="Resource" id="Resource_6konq"]
+script = ExtResource("2_4e1ui")
+start_degrees = 64.0
+width_degrees = 59.0
+
+[sub_resource type="Resource" id="Resource_15hm7"]
+script = ExtResource("2_4e1ui")
+type = 2
+start_degrees = 123.0
+width_degrees = 40.0
+
+[sub_resource type="Resource" id="Resource_vhk2x"]
+script = ExtResource("2_4e1ui")
+start_degrees = 163.0
+width_degrees = 63.0
+
+[sub_resource type="Resource" id="Resource_sxveu"]
+script = ExtResource("1_k4ecv")
+card = "hop"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_p3q8d"), SubResource("Resource_131mq"), SubResource("Resource_pmftm"), SubResource("Resource_6konq"), SubResource("Resource_15hm7"), SubResource("Resource_vhk2x")])
+coin_degrees = Array[float]([335.0, 23.0])
+
+[sub_resource type="Resource" id="Resource_gjn6s"]
+script = ExtResource("2_4e1ui")
+start_degrees = 121.0
+width_degrees = 16.0
+
+[sub_resource type="Resource" id="Resource_els7p"]
+script = ExtResource("2_4e1ui")
+type = 2
+start_degrees = 88.0
+width_degrees = 33.0
+
+[sub_resource type="Resource" id="Resource_4t518"]
+script = ExtResource("2_4e1ui")
+start_degrees = 333.0
+width_degrees = 115.0
+
+[sub_resource type="Resource" id="Resource_637qo"]
+script = ExtResource("2_4e1ui")
+start_degrees = 218.0
+width_degrees = 115.0
+
+[sub_resource type="Resource" id="Resource_jt2em"]
+script = ExtResource("1_k4ecv")
+card = "gate"
+pieces = Array[ExtResource("2_4e1ui")]([SubResource("Resource_gjn6s"), SubResource("Resource_els7p"), SubResource("Resource_4t518"), SubResource("Resource_637qo")])
+coin_degrees = Array[float]([311.0, 270.0, 229.0, 178.0])
 
 [resource]
 script = ExtResource("3_4k7m1")
 id = 23
 settled_limit = 3.5
 progress_limit = 11.0
-star_2_score = 625
-star_3_score = 850
-layers = Array[ExtResource("1_k4ecv")]([SubResource("Resource_ictnu"), SubResource("Resource_m1rkt"), SubResource("Resource_s4ngs"), SubResource("Resource_hat80"), SubResource("Resource_c520i"), SubResource("Resource_sr81u"), SubResource("Resource_0mmpp"), SubResource("Resource_dr8ip"), SubResource("Resource_tbwfv"), SubResource("Resource_0jrb8"), SubResource("Resource_ebs7r"), SubResource("Resource_2vquw"), SubResource("Resource_o4f7r"), SubResource("Resource_dugcu"), SubResource("Resource_3d16v"), SubResource("Resource_00i54"), SubResource("Resource_yvkdi"), SubResource("Resource_13ulu"), SubResource("Resource_5fpxt"), SubResource("Resource_hcusy"), SubResource("Resource_5i3t3"), SubResource("Resource_d8nes"), SubResource("Resource_p3q8d"), SubResource("Resource_6konq"), SubResource("Resource_gjn6s"), SubResource("Resource_jt2em"), SubResource("Resource_f7221"), SubResource("Resource_tfb15"), SubResource("Resource_n6p3d")])
+star_2_score = 425
+star_3_score = 530
+layers = Array[ExtResource("1_k4ecv")]([SubResource("Resource_ictnu"), SubResource("Resource_1a4qe"), SubResource("Resource_hat80"), SubResource("Resource_c520i"), SubResource("Resource_aigti"), SubResource("Resource_657n8"), SubResource("Resource_b58lg"), SubResource("Resource_k6d4v"), SubResource("Resource_obg2b"), SubResource("Resource_bsynb"), SubResource("Resource_dugcu"), SubResource("Resource_siutn"), SubResource("Resource_00i54"), SubResource("Resource_djfbn"), SubResource("Resource_fx638"), SubResource("Resource_xf7tw"), SubResource("Resource_5i3t3"), SubResource("Resource_2bvvq"), SubResource("Resource_sxveu"), SubResource("Resource_jt2em")])

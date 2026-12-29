@@ -22,7 +22,13 @@ static func _check_layer(layer: LayerData) -> PackedStringArray:
 		return problems
 	pieces.sort_custom(func(a: PieceData, b: PieceData) -> bool: return a.start_degrees < b.start_degrees)
 
-	var has_gap := false
+	# A biscuit counts as a way down, because it breaks.
+	var has_gap := pieces.any(func(p: PieceData) -> bool: return p.type == PieceData.Type.CRUMBLE)
+	var total := 0.0
+	for piece: PieceData in pieces:
+		total += piece.width_degrees
+	if total > 360.01:
+		problems.append("pieces cover %d degrees" % int(total))
 	for i in pieces.size():
 		var piece: PieceData = pieces[i]
 		var next: PieceData = pieces[(i + 1) % pieces.size()]
@@ -46,5 +52,5 @@ static func _check_layer(layer: LayerData) -> PackedStringArray:
 			if piece.width_degrees < 60.0 or piece.width_degrees > 90.0:
 				problems.append("slope width must be 60 to 90 degrees")
 	if not has_gap:
-		problems.append("no gap")
+		problems.append("no way down")
 	return problems

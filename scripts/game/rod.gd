@@ -126,6 +126,11 @@ func gap_centers(index: int) -> Array[float]:
 		var next: float = pieces[(i + 1) % pieces.size()].start_degrees + (360.0 if i == pieces.size() - 1 else 0.0)
 		if next - end > 1.0:
 			centers.append(deg_to_rad((end + next) / 2.0))
+	# Without a gap, the biscuits are the way down.
+	if centers.is_empty():
+		for piece: PieceData in pieces:
+			if piece.type == PieceData.Type.CRUMBLE:
+				centers.append(deg_to_rad(piece.start_degrees + piece.width_degrees / 2.0))
 	return centers
 
 

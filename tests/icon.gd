@@ -4,7 +4,7 @@ extends Node
 
 
 func _ready() -> void:
-	SaveGame.hat = "cherry"
+	SaveGame.worn.hat = "cherry"
 	var view := SubViewport.new()
 	view.size = Vector2i(1024, 1024)
 	view.transparent_bg = true

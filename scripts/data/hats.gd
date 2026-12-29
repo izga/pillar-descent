@@ -7,29 +7,18 @@ const LIST: Array[Dictionary] = [
 	{"id": "cherry", "name": "Cherry on Top", "price": 80},
 	{"id": "propeller", "name": "Propeller Head", "price": 130},
 	{"id": "cone", "name": "Under Construction", "price": 180},
+	{"id": "donut", "name": "Glazed and Confused", "price": 210},
 	{"id": "chef", "name": "Le Chef", "price": 240},
 	{"id": "duck", "name": "Duck Friend", "price": 300},
+	{"id": "candle", "name": "Birthday Plop", "price": 340},
 	{"id": "tophat", "name": "Sir Plop", "price": 380},
 	{"id": "viking", "name": "Plop the Terrible", "price": 460},
+	{"id": "icecream", "name": "Brain Freeze", "price": 500},
 	{"id": "unicorn", "name": "Plopicorn", "price": 550},
 	{"id": "halo", "name": "Totally Innocent", "price": 650},
+	{"id": "frog", "name": "Frog Prince", "price": 750},
 	{"id": "crown", "name": "King of Cake", "price": 900},
 ]
-
-
-static func find(id: String) -> Dictionary:
-	for hat in LIST:
-		if hat.id == id:
-			return hat
-	return LIST[0]
-
-
-## The cheapest hat still to buy, or an empty dictionary.
-static func next_goal() -> Dictionary:
-	for hat in LIST:
-		if hat.price > 0 and not SaveGame.owns(hat.id):
-			return hat
-	return {}
 
 
 ## Builds a hat for a ball of radius 1, standing on top of it.
@@ -89,6 +78,30 @@ static func build(id: String) -> Node3D:
 			ring.inner_radius = 0.42
 			ring.outer_radius = 0.58
 			_mesh(root, ring, "fff08a", Vector3(0, 0.55, 0), Vector3(12, 0, 0), Vector3.ONE, 0.6)
+		"donut":
+			var bun := TorusMesh.new()
+			bun.inner_radius = 0.2
+			bun.outer_radius = 0.66
+			_mesh(root, bun, "ff8fbd", Vector3(0, 0.12, 0), Vector3(8, 0, 0))
+			for i in 9:
+				var a := i * TAU / 9.0
+				_ball(root, 0.055, Candy.SPRINKLES[i % 4], Vector3(sin(a) * 0.43, 0.36, cos(a) * 0.43), Vector3(1.6, 0.7, 0.8))
+		"candle":
+			_cone(root, 0.6, 0.56, 0.3, "fff3dc", Vector3(0, 0.04, 0))
+			_cone(root, 0.13, 0.13, 0.7, "4fc9ff", Vector3(0, 0.5, 0))
+			_ball(root, 0.13, "ff8a1f", Vector3(0, 0.98, 0), Vector3(0.8, 1.5, 0.8))
+			_ball(root, 0.07, "fff08a", Vector3(0, 0.95, 0.08), Vector3(0.8, 1.4, 0.8))
+		"icecream":
+			_ball(root, 0.5, "ffb3cf", Vector3(0, 0.12, 0), Vector3(1.1, 0.8, 1.1))
+			_ball(root, 0.4, "c9ffe6", Vector3(0.05, 0.55, 0))
+			_cone(root, 0.36, 0.02, 0.8, "e0a050", Vector3(0.1, 1.1, 0), Vector3(0, 0, -10))
+		"frog":
+			_ball(root, 0.6, "5cc94a", Vector3(0, 0.02, 0), Vector3(1.15, 0.7, 1))
+			for s: float in [-1.0, 1.0]:
+				_ball(root, 0.2, "5cc94a", Vector3(s * 0.36, 0.42, 0.18))
+				_ball(root, 0.14, "ffffff", Vector3(s * 0.36, 0.46, 0.28))
+				_ball(root, 0.07, "1a1022", Vector3(s * 0.36, 0.47, 0.39))
+			_cone(root, 0.18, 0.24, 0.2, "ffd84d", Vector3(0, 0.5, -0.05))
 		"crown":
 			_cone(root, 0.55, 0.6, 0.4, "ffb31a", Vector3(0, 0.1, 0))
 			_cone(root, 0.58, 0.58, 0.14, "b0338f", Vector3(0, -0.02, 0))

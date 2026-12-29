@@ -15,6 +15,8 @@ signal bounced
 ## Passed a layer after a jelly bounce, or right beside spikes.
 signal trick
 signal close_call
+## Left the low end of a slope at speed.
+signal slid
 
 enum FailReason { HAZARD, STUCK }
 
@@ -25,6 +27,19 @@ enum FailReason { HAZARD, STUCK }
 @export var flat_braking := 2.0
 ## Calms sideways drift in the air, so the ball falls almost straight down.
 @export var air_braking := 3.0
+
+@export_group("Slope")
+## Slowest slide down a slope, measured on the slope itself. Turning the rod the
+## wrong way brakes Plop to this speed. It can never carry him back up.
+@export var slide_min_speed := 0.7
+## Extra pull down a slope. Slopes are gentle, so plain gravity feels sluggish.
+@export var slide_pull := 2.2
+## Fastest slide. Turning with the slope reaches it sooner.
+@export var slide_max_speed := 4.2
+## Leaving a slope this fast counts as a smooth slide.
+@export var smooth_slide_speed := 2.6
+## Contact with a slope may flicker for this long.
+@export var slide_grace_time := 0.08
 
 @export_group("Fall")
 ## Pull while falling freely. On a piece, and after a bounce, the ball gets full
@@ -66,6 +81,14 @@ var _warning := false
 var _from_jelly := false
 var _fall_speed := 0.0
 var _airborne := 0.0
+## The slope under Plop, or null, and how fast he slides down it.
+var _slope: PieceData
+var _slope_time := 0.0
+var _slide_speed := 0.0
+## The furthest down the slope he has been, as an angle on the rod.
+var _slide_angle := 0.0
+## Direction of the slope he just left, while he falls past its end. 0 if none.
+var _leaving := 0.0
 
 @onready var plop: Plop = $Plop
 
@@ -86,6 +109,9 @@ func prepare(rod: Rod, level: LevelData) -> void:
 	_from_jelly = false
 	_fall_speed = 0.0
 	_airborne = 0.0
+	_slope = null
+	_slide_speed = 0.0
+	_leaving = 0.0
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	global_transform = Transform3D(Basis.IDENTITY, RodSpec.lane_position(0.0, RodSpec.DROP_HEIGHT))
@@ -106,6 +132,10 @@ func is_sleepy() -> bool:
 	return _warning
 
 
+func is_sliding() -> bool:
+	return _slope != null
+
+
 func rod() -> Rod:
 	return _rod
 
@@ -118,6 +148,7 @@ func release() -> void:
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if not _running:
 		return
+	_find_slope(state)
 	_keep_on_lane(state)
 	if state.get_contact_count() == 0:
 		_soften_fall(state)
@@ -133,19 +164,87 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	_update_stuck_timers(state, touching)
 
 
+## Remembers the slope Plop is on. Runs before the speed is changed.
+func _find_slope(state: PhysicsDirectBodyState3D) -> void:
+	_slope_time += state.step
+	for i in state.get_contact_count():
+		if state.get_contact_collider_object(i) != _rod or state.get_contact_local_normal(i).y < 0.7:
+			continue
+		var piece := _rod.piece_of_shape(state.get_contact_collider_shape(i))
+		if piece.type == PieceData.Type.SLOPE:
+			if piece != _slope:
+				# On a roof he keeps to the side he is already going down.
+				if _slope and _slope_time < slide_grace_time:
+					continue
+				_slope = piece
+				_slide_speed = 0.0
+				_slide_angle = _angle_on_rod(state)
+			_slope_time = 0.0
+			return
+	if _slope and _slope_time >= slide_grace_time:
+		if _slide_speed >= smooth_slide_speed and state.get_contact_count() == 0:
+			slid.emit()
+		_slope = null
+
+
+## Speed along the lane while on a slope. Works on the slope's own surface, so
+## the rod can turn either way and Plop still only ever moves down.
+func _slide(state: PhysicsDirectBodyState3D, roll: float) -> float:
+	var down := signf(_slope.slope_degrees)
+	var tilt := deg_to_rad(absf(_slope.slope_degrees))
+	var surface := _rod.lane_speed()
+	var speed := (roll - surface) * down
+	speed += (slide_pull - 1.0) * -state.total_gravity.y * sin(tilt) * cos(tilt) * state.step
+	_slide_speed = clampf(speed, slide_min_speed, slide_max_speed)
+	# Follow the surface down, so he neither hops nor digs in.
+	state.linear_velocity.y = -_slide_speed * tan(tilt)
+	return surface + _slide_speed * down
+
+
+func _angle_on_rod(state: PhysicsDirectBodyState3D) -> float:
+	return atan2(state.transform.origin.x, state.transform.origin.z) - _rod.angle
+
+
+func _is_over(piece: PieceData) -> bool:
+	return fposmod(_slide_angle - deg_to_rad(piece.start_degrees), TAU) < deg_to_rad(piece.width_degrees)
+
+
 ## Fixes the distance from the rod. The ball may roll all the way around it.
 func _keep_on_lane(state: PhysicsDirectBodyState3D) -> void:
 	var origin := state.transform.origin
 	var angle := atan2(origin.x, origin.z)
 	var tangent := Vector3(cos(angle), 0.0, -sin(angle))
 	var radial := Vector3(sin(angle), 0.0, cos(angle))
+	if _slope:
+		# A quick flick moves the rod before Plop can react. Put him back where he
+		# was on the slope, so not even the first moment carries him up.
+		var down := signf(_slope.slope_degrees)
+		var slipped := angle_difference(_slide_angle, _angle_on_rod(state)) * down
+		if slipped < 0.0:
+			angle -= slipped * down
+			origin.y += slipped * RodSpec.LANE_RADIUS * tan(deg_to_rad(absf(_slope.slope_degrees)))
+			tangent = Vector3(cos(angle), 0.0, -sin(angle))
+			radial = Vector3(sin(angle), 0.0, cos(angle))
+		else:
+			_slide_angle = _angle_on_rod(state)
 	var roll := state.linear_velocity.dot(tangent)
 	if _on_flat and state.get_contact_count() > 0:
 		roll *= exp(-flat_braking * state.step)
 	elif state.get_contact_count() == 0:
 		roll *= exp(-air_braking * state.step)
+	# A turning slope drops the contact now and then. He is still sliding.
+	var sliding := _slope != null and (_slope_time == 0.0 or _is_over(_slope))
+	if sliding:
+		roll = _slide(state, roll)
+		_leaving = signf(_slope.slope_degrees)
+	elif state.get_contact_count() > 0:
+		_leaving = 0.0
+	elif _leaving != 0.0:
+		# Turned fast, the slope could sweep back under him. Stay ahead of it.
+		var surface := _rod.lane_speed()
+		roll = surface + maxf((roll - surface) * _leaving, slide_min_speed) * _leaving
 	# A wall pushing the ball may exceed the limit, or it would cut into the ball.
-	if not _pushed:
+	if not _pushed and _leaving == 0.0:
 		roll = clampf(roll, -max_roll_speed, max_roll_speed)
 
 	state.transform.origin = RodSpec.lane_position(angle, origin.y)
@@ -221,6 +320,7 @@ func _cleared_height(index: int) -> float:
 func _clear_layer() -> void:
 	var index := next_layer
 	next_layer += 1
+	_leaving = 0.0
 	_reset_timers()
 	_rod.set_active_layer(next_layer)
 	layer_cleared.emit(index, _clean)

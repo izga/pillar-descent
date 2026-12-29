@@ -1,6 +1,6 @@
 # Slippycake: Game Design Document
 
-Version 3.3 (new name and store listing), 27 December 2026.
+Version 3.4 (level math, slopes and shop), 28 December 2026.
 
 | Item | Decision |
 |---|---|
@@ -11,6 +11,8 @@ Version 3.3 (new name and store listing), 27 December 2026.
 | View | 2.5D: 3D assets, fixed camera tilt; the camera swings around the rod with the ball |
 | Assets | Public assets, plus simple custom pieces where needed |
 | Title | Slippycake. On Google Play: "Slippycake: Ball Drop Game" |
+
+**Changed in 3.4:** levels are generated from a difficulty budget, every special tile has a job, Plop can never go up a slope, and the shop has three shelves. `docs/level-math.md` in the project has the details.
 
 **Changed in 3.3:** the game is now called Slippycake. Its working title was Pillar Descent. Section 12 has the store name and texts. The rules and levels are unchanged.
 
@@ -125,7 +127,7 @@ The ball must stay visible and must not fall off the outside of a platform.
 
 - The ball moves in a ring at a fixed distance from the rod's centre.
 - It can roll all the way around the rod. The camera swings with it, so the ball never disappears behind the rod.
-- **On a slope, the ball stops only at a barrier.** Otherwise it rolls to the low end and drops off.
+- **On a slope, the ball stops only at a barrier.** Otherwise it slides to the low end and drops off. Turning the rod against the slope brakes it; turning with the slope speeds it up. It never moves up.
 - The player keeps rotating the rod to bring a slope or gap to the ball.
 - A turning platform slides under the ball instead of carrying it. This is how a player brings a gap to a resting ball.
 - The ball slows down on flat platforms and drifts little in the air, so it falls almost straight.
@@ -150,7 +152,7 @@ At the lane radius, a 45° gap is about 1.2 m wide, twice the ball's diameter.
 
 ### Pieces
 
-Each layer is a ring of pieces with at least one gap. Introduce one new piece at a time.
+Each layer is a ring of pieces with at least one gap, or one biscuit where the ring is closed. Introduce one new piece at a time.
 
 | Piece | In the game | Behaviour | First level | Visual cue |
 |---|---|---|---|---|
@@ -173,26 +175,27 @@ Hazards must differ by shape as well as colour, so colour-blind players can read
 
 Rod length changes from level to level and is measured in layers.
 
-| Levels | Layers | Theme | Focus |
+| Levels | Layers | Theme | New |
 |---|---|---|---|
-| 1-5 | 10-15 | Strawberry Morning | Rotation, wide gaps, first slopes; only a stuck ball can fail |
-| 6-10 | 15-21 | Mint Lagoon | First chillies; jelly from 9 |
-| 11-15 | 19-25 | Blueberry Night | Biscuits from 12 |
-| 16-20 | 22-28 | Caramel Sunset | Chillies beside clean falls |
-| 21-25 | 22-32 | Neon Grape | Longer turns, narrower gaps |
-| 26-30 | 24-35 | Lemon Sky | Everything together |
-| 31+ | up to 36 | Themes repeat | Generated while playing, without end |
+| 1-5 | 10-14 | Strawberry Morning | Rotation, wide gaps, slopes from 3; only a stuck ball can fail |
+| 6-10 | 15-20 | Mint Lagoon | Chillies from 6, jelly from 9 |
+| 11-15 | 18-23 | Blueberry Night | Biscuits from 12, quick turns from 14 |
+| 16-20 | 20-25 | Caramel Sunset | |
+| 21-25 | 20-27 | Neon Grape | |
+| 26-30 | 22-27 | Lemon Sky | |
+| 31+ | up to about 30 | Themes repeat | Generated while playing, without end |
 
-- Every fifth level from level 10 is a shorter "breather" with many coins.
-- Difficulty comes from gap width, slope direction and hazard position, not length alone.
+- Levels come in groups of five: warm-up, normal, twist, peak, treat. A level is not always harder than the one before, but always different.
+- Each level has a target win rate and a lead card that gives it its character.
+- Difficulty comes from gap width, spike width and the choice of layers, not length alone.
 - Levels 1-30 are saved files that can be edited by hand.
 - **Next:** a daily tower, the same for everyone that day, with one hat piece as its prize and a streak that forgives one missed day.
 
 ### Level rules
 
-- Every layer has a gap of at least 45°.
+- Every layer has a gap of at least 45°, or a biscuit as the way down.
 - The low end of a slope leads to a gap, unless a barrier is intended. With the rod still, the ball must roll off by itself.
-- Never place a hazard where the ball lands before the player can react. Allow at least 0.6 seconds **(tune)**.
+- Spikes may wait under a hole only from level 14, and only after an easy layer, so the player sees them coming.
 - The ball can be freed from every platform and counter-slope by rotating the rod within the time limits.
 - Do not place a hazard where a normal rescue would push the ball into it before level 21.
 - The next two layers must be visible before the ball reaches them.
@@ -222,6 +225,7 @@ The **level** chooses how the ball behaves. The **player** chooses only its appe
 | Coins | 5 each |
 | Flow | From the second consecutive layer cleared without contact: 10, 20, 30, up to 50 each |
 | Tricks | 25 when a bounce leads directly through a gap |
+| Smooth slide | 10 for leaving a slope at speed |
 | Close call | 15 for passing close to chillies without touching them |
 
 Example: 10 layers, a win, 12 coins, and one chain of three clean layers gives 100 + 100 + 60 + 30 = **290**.
@@ -229,7 +233,7 @@ Example: 10 layers, a win, 12 coins, and one chain of three clean layers gives 1
 - **On a roll:** from the fourth clean layer in a row, the screen edge turns rainbow and coins count double.
 - **Stars:** 1 for finishing; 2 and 3 for score targets stored in each level.
 - **Unlocks:** finishing a level always unlocks the next. Stars are never a gate.
-- **Coins:** buy hats for Plop, 11 so far. Trails and rod themes may follow. They never buy an advantage.
+- **Coins:** buy hats (15), flavours (8) and trails (7) for Plop. Owning a full shelf pays 250 coins once. Coins never buy an advantage.
 - **After any fail:** coins from that run are lost and its score is not recorded. The fail card shows how far the player got.
 
 ### Scoreboard
@@ -334,7 +338,7 @@ The ball must **not** be a child of the rod. Godot warns that a rigid body under
 - **Collision:** build arcs from convex wedges of 15°, or 7.5° on slopes. Make collision shapes direct children of the rod body; meshes can sit under `Layers`.
 - **Performance:** keep collision and visuals active only for layers near the ball.
 
-Prototype values **(tune)**: gravity 9.8 on pieces and 6.0 while falling, fall speed 4.5 m/s, maximum roll speed 4 m/s, ball bounce 0.05, friction 0. Braking is 2.0 per second on flat pieces and 3.0 in the air. The camera trails by about 0.3 seconds sideways and 0.2 seconds down.
+Prototype values **(tune)**: gravity 9.8 on pieces and 6.0 while falling, fall speed 4.5 m/s, maximum roll speed 4 m/s, ball bounce 0.05, friction 0. Slides run at 0.7 to 4.2 m/s with 2.2 times the normal pull. Braking is 2.0 per second on flat pieces and 3.0 in the air. The camera trails by about 0.3 seconds sideways and 0.2 seconds down.
 
 ### Level data
 

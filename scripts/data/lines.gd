@@ -28,8 +28,8 @@ static func pick(lines: Array) -> String:
 
 ## Shown at the start of the level where a piece appears for the first time.
 const NEW_PIECES := {
-	LevelGenerator.FIRST_SLOPE: ["Slides!", "Plop goes where they point"],
+	LevelGenerator.FIRST_SLOPE: ["Slides!", "Turn with the slope to go faster"],
 	LevelGenerator.FIRST_HAZARD: ["Chillies!", "Spikes are hot. Turn the other way"],
-	LevelGenerator.FIRST_BOUNCE: ["Jelly!", "Turn while Plop is in the air"],
-	LevelGenerator.FIRST_CRUMBLE: ["Biscuits!", "They break under Plop"],
+	LevelGenerator.FIRST_BOUNCE: ["Jelly!", "Bounce over the chillies"],
+	LevelGenerator.FIRST_CRUMBLE: ["Biscuits!", "No gap? Break the biscuit"],
 }

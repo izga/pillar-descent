@@ -90,7 +90,7 @@ func toss_cherry(plop: Plop) -> void:
 		if other.global_position.distance_to(plop.global_position) < red.global_position.distance_to(plop.global_position):
 			red = other
 	var from := red.position
-	var bare := SaveGame.hat == "none"
+	var bare: bool = SaveGame.worn.hat == "none"
 	var fly := func(t: float) -> void:
 		var to := _slab.to_local(plop.global_position) + Vector3(0, 0.35 if bare else 0.0, 0)
 		red.position = from.lerp(to, t) + Vector3(0, sin(t * PI) * 1.3, 0)

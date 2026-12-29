@@ -2,9 +2,9 @@
 
 A calm physics game for phones, made in Godot 4.8. A ball drops onto a tall rod with platforms and slopes. You never touch the ball: you turn the rod to open a way down.
 
-**Status:** version 0.2.1. 30 made levels, then endless generated ones. Plop the ball, six dessert themes, 11 hats, music and sound, all menus and an Android build. It has not been tried on a phone yet.
+**Status:** version 0.3.0. 30 made levels, then endless generated ones. Plop the ball, six dessert themes, a shop with 15 hats, 8 flavours and 7 trails, music and sound, and all menus. It has not been tried on a phone yet.
 
-The design is in `game doc & assets/slippycake-game-concept.md`, version 3.3. The Word file next to it has the same content.
+The design is in `game doc & assets/slippycake-game-concept.md`, version 3.4. The Word file next to it is still version 3.3. The rules for making levels are in `docs/level-math.md`.
 
 The game was called Pillar Descent up to version 0.2.0.
 
@@ -25,7 +25,8 @@ The game was called Pillar Descent up to version 0.2.0.
 
 - Reach the base to win.
 - Red chilli spikes end the run.
-- Jelly throws Plop up. Biscuits break shortly after he lands.
+- Jelly throws Plop up, and is the only way over spikes on both sides. Biscuits break shortly after he lands, and are the only way down where there is no gap.
+- On a slope Plop always slides down. Turn with the slope to go faster, against it to brake. Leaving fast is worth 10 points.
 - Fall through layers without touching anything to build a chain worth up to 50 points a layer. From the fourth clean layer, coins count double.
 - Passing close to spikes is worth 15 points.
 - A ball that stops making progress is stuck. A ring closes around it for 2 seconds before the run ends.
@@ -42,17 +43,18 @@ These rules shape the feel. Keep them when you change something:
 - **The rod stays in the centre of the screen.** The camera always looks at it, and swings around it to follow the ball.
 - **The rod turns at an even pace on screen.** The ball has no friction, so the rod slides under it. If the rod carried the ball, the camera would turn too, and dragging would feel slow one way and fast the other.
 - **The ball is heavy but falls slowly.** Gravity is weaker only while it falls. On a piece it gets full gravity and barely bounces.
-- **On a slope, the ball stops only at a barrier.** Otherwise it rolls to the low end and drops off. There are no barriers yet.
+- **On a slope, the ball stops only at a barrier.** Otherwise it slides to the low end and drops off. Turning the rod can brake it, but never move it up. There are no barriers yet.
 
 ## Folders
 
 ```text
 assets/          Sounds, font, app icon, and LICENSES.md
+docs/            level-math.md: how levels are made and tuned
 levels/          Levels 1 to 30, one .tres file each. Edit them in the Inspector
 scenes/          main, ball, rod, coin and HUD
 scripts/
   autoload/      save_game.gd (progress on the device), sound.gd (music, effects, vibration)
-  data/          Level format, level generator, themes, hats, Plop's lines, score rules
+  data/          Level format, level math and generator, themes, shop, hats, Plop's lines, score rules
   game/          Rod, ball, Plop, cake slices, effects, scenery, camera and game flow
   tools/         bake_levels.gd: writes the generated levels to levels/
   ui/            All screens, buttons, icons, speech bubble, stuck ring
@@ -75,6 +77,8 @@ Select the root node of the scene and look in the Inspector. The camera is the F
 | Top rolling speed | `scenes/ball/ball.tscn` | `max_roll_speed` | 4.0 m/s |
 | Slowing on flat pieces | `scenes/ball/ball.tscn` | `flat_braking`, higher stops sooner | 2.0 |
 | Slowing sideways in the air | `scenes/ball/ball.tscn` | `air_braking`, higher falls straighter | 3.0 |
+| Slowest and fastest slide | `scenes/ball/ball.tscn` | `slide_min_speed`, `slide_max_speed` | 0.7, 4.2 m/s |
+| Pull down a slope | `scenes/ball/ball.tscn` | `slide_pull` | 2.2 |
 | Bounce | `scenes/ball/ball.tscn` | Physics Material Override | 0.05 |
 | Friction | `scenes/ball/ball.tscn` | Physics Material Override, keep at 0 | 0 |
 | Stuck rule | `scenes/ball/ball.tscn` | Stuck Rule group | |
@@ -86,6 +90,8 @@ Select the root node of the scene and look in the Inspector. The camera is the F
 | How near counts as a close call | `scenes/ball/ball.tscn` | `close_call_degrees` | 21° |
 | Stuck time limits, star targets | `levels/level_XX.tres` | `settled_limit`, `progress_limit`, `star_2_score`, `star_3_score` | per level |
 | Colours of each theme | `scripts/data/tower_theme.gd` | | |
+| Difficulty of levels | `scripts/data/level_math.gd` | see `docs/level-math.md` | |
+| Shop items and prices | `scripts/data/shop.gd`, `hats.gd` | | |
 | What Plop says | `scripts/data/lines.gd` | | |
 | Sizes and layer spacing | `scripts/data/rod_spec.gd` | | |
 
@@ -93,7 +99,7 @@ If turning still feels uneven, raise `air_braking` and `flat_braking` first.
 
 ## Levels
 
-`level_generator.gd` designs each level from its number. Levels 1 to 30 are saved in `levels/`, so you can edit them by hand. From level 31 they are generated while you play.
+`level_math.gd` decides how hard each level is and which layers it gets. `level_generator.gd` turns those into pieces. Levels 1 to 30 are saved in `levels/`, so you can edit them by hand. From level 31 they are generated while you play.
 
 To add your own, duplicate a file as `level_31.tres`, set its `id` to 31 and edit the layers. Numbers must have no gaps. Broken level rules appear as warnings in the Debugger.
 
@@ -121,10 +127,12 @@ The result is at the end of `playtest.log`: `ALL PASSED`, or the number of failu
 - the ball rolls off every slope while the rod is still
 - the rod stays centred and the ball stays in view
 - a fast-spinning rod never pushes a piece into the ball
-
+- turning the rod never moves the ball up a slope
+- 300 levels meet their difficulty target and differ from the one before
+- the shop works and old saves keep their hats
 - made and endless levels can be won, and spikes, sleep and restart work
 
-The tests also print how often a clumsy simulated player wins each level. Add `-- quick` for fewer runs. They cannot tell you whether the game feels good.
+The tests also print how often a clumsy simulated player wins each level. Add `-- quick` for fewer runs, or `-- rules` for only the rule checks. They cannot tell you whether the game feels good.
 
 ## Build for Android
 

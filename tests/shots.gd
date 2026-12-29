@@ -14,8 +14,8 @@ func _ready() -> void:
 	SaveGame.path = "user://shots_save.json"
 	SaveGame.highest_level = id
 	SaveGame.coins = 260
-	SaveGame.hats = ["none", "party", "cherry"]
-	SaveGame.hat = args[4] if args.size() > 4 else "none"
+	SaveGame.owned.hat = ["none", "party", "cherry"]
+	SaveGame.worn.hat = args[4] if args.size() > 4 else "none"
 	for i in range(1, id):
 		SaveGame.stars[str(i)] = 1 + i % 3
 	seed(5)
@@ -29,11 +29,13 @@ func _ready() -> void:
 		"home": pass
 		_: main._leave_home()
 	if mode == "hats":
-		for i in Hats.LIST.size():
-			main.hud._hat_index = i
-			main.hud._show_hat()
-			await get_tree().create_timer(0.7).timeout
-			_shot("%s_%02d" % [mode, i])
+		for shelf in Shop.SHELVES:
+			main.hud._show_shelf(shelf)
+			for i in Shop.items(shelf).size():
+				main.hud._item_index = i
+				main.hud._show_item()
+				await get_tree().create_timer(0.5).timeout
+				await _shot("%s_%02d" % [shelf, i])
 		get_tree().quit()
 		return
 	var time := 0.0

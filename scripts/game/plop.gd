@@ -71,10 +71,21 @@ func _ready() -> void:
 		limb.material_override = Candy.material(Color("ffffff") if i < 2 else Color("ff4b5c"), 0.6, 0.12)
 		add_child(limb)
 		_limbs.append(limb)
-	wear(SaveGame.hat)
+	dress("hat", SaveGame.worn.hat)
+	dress("flavour", SaveGame.worn.flavour)
 
 
-func wear(id: String) -> void:
+## Shows an item from the shop. Trails belong to Fx.
+func dress(shelf: String, id: String) -> void:
+	if shelf == "hat":
+		_wear_hat(id)
+	elif shelf == "flavour":
+		var flavour := Shop.find("flavour", id)
+		_material.set_shader_parameter("body", Color(flavour.body))
+		_material.set_shader_parameter("stripe", Color(flavour.stripe))
+
+
+func _wear_hat(id: String) -> void:
 	if id == _hat_id:
 		return
 	_hat_id = id
@@ -95,7 +106,8 @@ func reset() -> void:
 	_stretch = 0.0
 	_stretch_speed = 0.0
 	_hurt_time = 0.0
-	wear(SaveGame.hat)
+	dress("hat", SaveGame.worn.hat)
+	dress("flavour", SaveGame.worn.flavour)
 	show()
 
 

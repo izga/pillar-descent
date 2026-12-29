@@ -9,7 +9,7 @@ signal next_pressed
 signal home_pressed
 signal level_picked(id: int)
 signal wardrobe_toggled(open: bool)
-signal hat_shown(id: String)
+signal item_shown(shelf: String, id: String)
 
 const TUTORIAL := preload("res://scripts/ui/tutorial.gd")
 const WIPE := preload("res://shaders/wipe.gdshader")
@@ -19,7 +19,8 @@ var _target: Ball
 var _level: LevelData
 var _shown_score := 0.0
 var _score := 0
-var _hat_index := 0
+var _shelf := "hat"
+var _item_index := 0
 
 var _run := Control.new()
 var _home := Control.new()
@@ -338,7 +339,7 @@ func _refresh_home() -> void:
 	pulse.tween_property(play, "rotation", -0.012, 0.5).set_trans(Tween.TRANS_SINE)
 
 	# A dot on the hat button when something is affordable.
-	var goal := Hats.next_goal()
+	var goal := Shop.next_goal()
 	if not goal.is_empty() and SaveGame.coins >= goal.price:
 		var dot := Kit.label("!", 48, Color.WHITE)
 		dot.add_theme_stylebox_override("normal", Kit.box(Color("ff3b52"), 34, 0, Vector2(24, 2)))
@@ -388,8 +389,9 @@ func _close(page: String) -> void:
 
 
 func _close_all() -> void:
-	if _pages.has("hats"):
-		hat_shown.emit(SaveGame.hat)
+	if _pages.has("shop"):
+		for shelf in Shop.SHELVES:
+			item_shown.emit(shelf, SaveGame.worn[shelf])
 		wardrobe_toggled.emit(false)
 		_refresh_home()
 	for page: String in _pages.keys():
@@ -507,69 +509,87 @@ func _open_levels() -> void:
 
 
 func _open_wardrobe() -> void:
-	for i in Hats.LIST.size():
-		if Hats.LIST[i].id == SaveGame.hat:
-			_hat_index = i
 	# Nothing else on screen but Plop and his mirror.
 	for child in _home.get_children():
 		child.visible = child == _home_top
 	wardrobe_toggled.emit(true)
-	_show_hat()
+	_show_shelf(_shelf)
 
 
-func _show_hat() -> void:
-	var hat := Hats.LIST[_hat_index]
-	hat_shown.emit(hat.id)
+func _show_shelf(shelf: String) -> void:
+	# Put back what he wears before trying on something else.
+	item_shown.emit(_shelf, SaveGame.worn[_shelf])
+	_shelf = shelf
+	var list := Shop.items(shelf)
+	for i in list.size():
+		if list[i].id == SaveGame.worn[shelf]:
+			_item_index = i
+	_show_item()
+
+
+func _show_item() -> void:
+	var list := Shop.items(_shelf)
+	var item := list[_item_index]
+	item_shown.emit(_shelf, item.id)
 	_bank.text = str(SaveGame.coins)
-	var stack := Kit.rows(26)
-	stack.add_child(Kit.label("%d of %d hats" % [SaveGame.hats.size() - 1, Hats.LIST.size() - 1], 40, Color(Kit.INK, 0.6)))
+	var stack := Kit.rows(22)
+	var tabs := Kit.columns(14)
+	for shelf in Shop.SHELVES:
+		var tab := Kit.button(Shop.TITLES[shelf], Kit.PINK if shelf == _shelf else Kit.GREY, _show_shelf.bind(shelf), 40, Vector2(0, 100))
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tabs.add_child(tab)
+	stack.add_child(tabs)
+	var note := "%d of %d" % [SaveGame.owned[_shelf].size() - 1, list.size() - 1]
+	note += "   ·   shelf complete" if _shelf in SaveGame.full_shelves else "   ·   all of them: +%d coins" % Shop.FULL_SHELF
+	stack.add_child(Kit.label(note, 36, Color(Kit.INK, 0.7)))
 	var row := Kit.columns(20)
-	row.add_child(Kit.icon_button("left", Kit.BLUE, _step_hat.bind(-1), 130.0))
-	var hat_name := Kit.label(hat.name, 60, Kit.INK)
-	hat_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hat_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hat_name.custom_minimum_size.y = 160.0
-	row.add_child(hat_name)
-	row.add_child(Kit.icon_button("right", Kit.BLUE, _step_hat.bind(1), 130.0))
+	row.add_child(Kit.icon_button("left", Kit.BLUE, _step_item.bind(-1), 130.0))
+	var title := Kit.label(item.name, 56, Kit.INK)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.custom_minimum_size.y = 160.0
+	row.add_child(title)
+	row.add_child(Kit.icon_button("right", Kit.BLUE, _step_item.bind(1), 130.0))
 	stack.add_child(row)
-	if SaveGame.owns(hat.id):
-		var worn: bool = SaveGame.hat == hat.id
-		stack.add_child(Kit.button("Wearing it" if worn else "Wear", Kit.GREY if worn else Kit.GREEN, func() -> void:
-			SaveGame.wear(hat.id)
+	if SaveGame.owns(_shelf, item.id):
+		var worn: bool = SaveGame.worn[_shelf] == item.id
+		stack.add_child(Kit.button("Using it" if worn else "Use", Kit.GREY if worn else Kit.GREEN, func() -> void:
+			SaveGame.wear(_shelf, item.id)
 			Sound.say("ooh")
-			_close_all()))
+			_show_item()))
 	else:
-		var buy := Kit.button("      %d" % hat.price, Kit.YELLOW, _buy.bind(hat), 64)
-		buy.disabled = SaveGame.coins < hat.price
+		var buy := Kit.button("      %d" % item.price, Kit.YELLOW, _buy.bind(item), 64)
+		buy.disabled = SaveGame.coins < item.price
 		var coin := Icon.make("coin", 74)
 		buy.add_child(coin)
 		coin.position = Vector2(270, 26)
 		coin.size = Vector2.ONE * 74
 		stack.add_child(buy)
 	stack.add_child(Kit.button("Back", Kit.PINK, _close_all, 52, Vector2(0, 116)))
-	var had := _pages.has("hats")
-	_open("hats", Kit.card(stack), true)
+	var had := _pages.has("shop")
+	_open("shop", Kit.card(stack), true)
 	if had:
 		# Only the first time slides in; browsing should be instant.
-		var card: Control = _pages["hats"].get_child(0)
+		var card: Control = _pages["shop"].get_child(0)
 		card.scale = Vector2.ONE
 		card.modulate.a = 1.0
-		Kit.pop(hat_name, 0.0, 0.85)
+		Kit.pop(title, 0.0, 0.85)
 
 
-func _step_hat(by: int) -> void:
-	_hat_index = posmod(_hat_index + by, Hats.LIST.size())
-	_show_hat()
+func _step_item(by: int) -> void:
+	_item_index = posmod(_item_index + by, Shop.items(_shelf).size())
+	_show_item()
 
 
-func _buy(hat: Dictionary) -> void:
-	if not SaveGame.buy_hat(hat.id):
+func _buy(item: Dictionary) -> void:
+	if not SaveGame.buy(_shelf, item.id):
 		return
+	var full := SaveGame.claim_full_shelf(_shelf)
 	Sound.play("unlock")
 	Sound.say("yay")
 	Sound.buzz(50)
-	_show_hat()
-	say("I'm gorgeous!")
+	_show_item()
+	say("The whole shelf!" if full else "I'm gorgeous!")
 
 
 # End of a run ---------------------------------------------------------------
@@ -606,9 +626,9 @@ func show_win(_id: int, score: RunScore, stars: int, best: int, is_best: bool, b
 	total.create_tween().tween_method(func(value: float) -> void: total.text = str(roundi(value)), 0.0, float(score.total), 0.8).set_delay(0.2)
 
 
-## Coins earned and how far the next hat is. Always something close to reach.
+## Coins earned and how far the next item is. Always something close to reach.
 func _hat_progress(before: int) -> Control:
-	var goal := Hats.next_goal()
+	var goal := Shop.next_goal()
 	var stack := Kit.rows(8)
 	var row := Kit.columns(12)
 	row.add_child(Icon.make("coin", 60))
@@ -626,7 +646,7 @@ func _hat_progress(before: int) -> Control:
 	bar.add_theme_stylebox_override("fill", _bar_box(Kit.PINK))
 	stack.add_child(bar)
 	var ready: bool = SaveGame.coins >= goal.price
-	stack.add_child(Kit.label("%s is ready in the hat shop" % goal.name if ready else "%d more for %s" % [goal.price - SaveGame.coins, goal.name], 40, Kit.INK))
+	stack.add_child(Kit.label("%s is ready in the shop" % goal.name if ready else "%d more for %s" % [goal.price - SaveGame.coins, goal.name], 40, Kit.INK))
 	bar.ready.connect(func() -> void:
 		bar.create_tween().tween_property(bar, "value", float(mini(SaveGame.coins, goal.price)), 0.8).set_delay(0.7))
 	return stack

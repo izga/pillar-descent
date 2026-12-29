@@ -3,6 +3,8 @@ extends Node3D
 ## Particles: crumbs, coin sparks, confetti and the trail while on a roll.
 
 var _trail := CPUParticles3D.new()
+var _bought: Array = []
+var _rolling := false
 
 
 func _ready() -> void:
@@ -19,14 +21,28 @@ func _ready() -> void:
 	_trail.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	_trail.emission_sphere_radius = 0.16
 	_trail.scale_amount_curve = _shrink()
-	_trail.color_initial_ramp = _colors(Candy.SPRINKLES)
-	_trail.emitting = false
 	_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_trail)
+	dress("trail", SaveGame.worn.trail)
 
 
 func set_trail(on: bool) -> void:
-	_trail.emitting = on
+	_rolling = on
+	_refresh_trail()
+
+
+## Shows a trail from the shop.
+func dress(shelf: String, id: String) -> void:
+	if shelf == "trail":
+		_bought = Shop.find("trail", id).colors
+		_refresh_trail()
+
+
+func _refresh_trail() -> void:
+	var colors: Array = Candy.SPRINKLES if _rolling else _bought
+	_trail.emitting = not colors.is_empty()
+	if not colors.is_empty():
+		_trail.color_initial_ramp = _colors(colors)
 
 
 func follow(point: Vector3) -> void:

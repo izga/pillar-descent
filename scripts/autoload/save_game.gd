@@ -1,7 +1,7 @@
 extends Node
 ## Autoload "SaveGame": progress and settings stored on the device.
 
-const VERSION := 2
+const VERSION := 3
 
 var path := "user://save.json"
 var coins := 0
@@ -9,8 +9,10 @@ var highest_level := 1
 ## Level id (as text, because JSON keys are text) to best score and stars.
 var best_scores := {}
 var stars := {}
-var hats := ["none"]
-var hat := "none"
+## Shelf name to the ids owned, and to the id in use. See shop.gd.
+var owned := {"hat": ["none"], "flavour": ["none"], "trail": ["none"]}
+var worn := {"hat": "none", "flavour": "none", "trail": "none"}
+var full_shelves := []
 var settings := {"sound": true, "music": true, "vibration": true}
 
 
@@ -38,25 +40,35 @@ func record_win(level_id: int, score: int, earned_coins: int, earned_stars := 1)
 	return is_best
 
 
-func owns(hat_id: String) -> bool:
-	return hat_id in hats
+func owns(shelf: String, id: String) -> bool:
+	return id in owned[shelf]
 
 
 ## Returns false if there are not enough coins.
-func buy_hat(hat_id: String) -> bool:
-	var price: int = Hats.find(hat_id).price
-	if owns(hat_id) or coins < price:
+func buy(shelf: String, id: String) -> bool:
+	var price: int = Shop.find(shelf, id).price
+	if owns(shelf, id) or coins < price:
 		return false
 	coins -= price
-	hats.append(hat_id)
-	hat = hat_id
+	owned[shelf].append(id)
+	worn[shelf] = id
 	save_file()
 	return true
 
 
-func wear(hat_id: String) -> void:
-	if owns(hat_id):
-		hat = hat_id
+## Pays the bonus for a complete shelf, once. Returns true if it paid.
+func claim_full_shelf(shelf: String) -> bool:
+	if shelf in full_shelves or owned[shelf].size() < Shop.items(shelf).size():
+		return false
+	full_shelves.append(shelf)
+	coins += Shop.FULL_SHELF
+	save_file()
+	return true
+
+
+func wear(shelf: String, id: String) -> void:
+	if owns(shelf, id):
+		worn[shelf] = id
 		save_file()
 
 
@@ -69,16 +81,20 @@ func load_file() -> void:
 	if not FileAccess.file_exists(path):
 		return
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	# Version 1 had the same fields, only fewer of them.
-	if not data is Dictionary or int(data.get("version", 0)) not in [1, VERSION]:
+	if not data is Dictionary or int(data.get("version", 0)) not in [1, 2, VERSION]:
 		push_warning("Save file ignored: unreadable or from another version")
 		return
 	coins = int(data.get("coins", 0))
 	highest_level = int(data.get("highest_level", 1))
 	best_scores = data.get("best_scores", {})
 	stars = data.get("stars", {})
-	hats = data.get("hats", ["none"])
-	hat = data.get("hat", "none")
+	owned.merge(data.get("owned", {}), true)
+	worn.merge(data.get("worn", {}), true)
+	full_shelves = data.get("full_shelves", [])
+	# Versions 1 and 2 only had hats.
+	if data.has("hats"):
+		owned.hat = data.hats
+		worn.hat = data.get("hat", "none")
 	settings.merge(data.get("settings", {}), true)
 
 
@@ -93,7 +109,8 @@ func save_file() -> void:
 		"highest_level": highest_level,
 		"best_scores": best_scores,
 		"stars": stars,
-		"hats": hats,
-		"hat": hat,
+		"owned": owned,
+		"worn": worn,
+		"full_shelves": full_shelves,
 		"settings": settings,
 	}))
